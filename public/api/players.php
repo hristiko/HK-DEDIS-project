@@ -18,6 +18,17 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
 try {
     require_once __DIR__ . '/../../src/bootstrap.php';
 
+    if (!AuthSession::isAuthenticated()) {
+        http_response_code(401);
+
+        echo json_encode([
+            'status' => 'error',
+            'message' => 'Authentication required.'
+        ]);
+
+        exit;
+    }
+
     $config = require __DIR__ . '/../../config/app.php';
 
     $pdo = createDatabaseConnection();

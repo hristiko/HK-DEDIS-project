@@ -1,8 +1,14 @@
 <?php declare(strict_types=1);
 
 require_once __DIR__ . '/Database.php';
+
 require_once __DIR__ . '/Repositories/PlayerRepository.php';
+require_once __DIR__ . '/Repositories/UserRepository.php';
+
 require_once __DIR__ . '/Services/PlayerService.php';
+require_once __DIR__ . '/Services/AuthService.php';
+
+require_once __DIR__ . '/AuthSession.php';
 
 function createDatabaseConnection(): PDO
 {
