@@ -1,0 +1,83 @@
+
+{
+    "teams": [
+        {
+            "id": 1,
+            "name": "Demo United",
+            "short_name": "DMU"
+        },
+        {
+            "id": 2,
+            "name": "Demo City",
+            "short_name": "DMC"
+        }
+    ],
+    "element_types": [
+        {"id": 1, "singular_name_short": "GKP"},
+        {"id": 2, "singular_name_short": "DEF"},
+        {"id": 3, "singular_name_short": "MID"},
+        {"id": 4, "singular_name_short": "FWD"}
+    ],
+    "elements": [
+        {
+            "id": 101,
+            "first_name": "James",
+            "second_name": "Wilson",
+            "web_name": "Wilson",
+            "team": 1,
+            "element_type": 1,
+            "now_cost": 50,
+            "total_points": 65,
+            "minutes": 1260,
+            "goals_scored": 0,
+            "assists": 0,
+            "clean_sheets": 6,
+            "bonus": 4
+        },
+        {
+            "id": 102,
+            "first_name": "Daniel",
+            "second_name": "Smith",
+            "web_name": "Smith",
+            "team": 1,
+            "element_type": 2,
+            "now_cost": 55,
+            "total_points": 78,
+            "minutes": 1170,
+            "goals_scored": 2,
+            "assists": 3,
+            "clean_sheets": 6,
+            "bonus": 8
+        },
+        {
+            "id": 103,
+            "first_name": "Thomas",
+            "second_name": "Brown",
+            "web_name": "Brown",
+            "team": 2,
+            "element_type": 3,
+            "now_cost": 87,
+            "total_points": 120,
+            "minutes": 1200,
+            "goals_scored": 7,
+            "assists": 5,
+            "clean_sheets": 4,
+            "bonus": 12
+        },
+        {
+            "id": 104,
+            "first_name": "Oliver",
+            "second_name": "Davis",
+            "web_name": "Davis",
+            "team": 2,
+            "element_type": 4,
+            "now_cost": 100,
+            "total_points": 105,
+            "minutes": 1100,
+            "goals_scored": 10,
+            "assists": 3,
+            "clean_sheets": 0,
+            "bonus": 15
+        }
+    ]
+}
