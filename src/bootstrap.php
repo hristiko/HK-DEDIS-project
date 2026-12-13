@@ -1,0 +1,22 @@
+<?php declare(strict_types=1);
+
+require_once __DIR__ . '/Database.php';
+require_once __DIR__ . '/Repositories/PlayerRepository.php';
+require_once __DIR__ . '/Services/PlayerService.php';
+
+function createDatabaseConnection(): PDO
+{
+    $configPath = __DIR__ . '/../config/local.php';
+
+    if (!is_file($configPath)) {
+        throw new RuntimeException(
+            'Database configuration file is missing.'
+        );
+    }
+
+    $config = require $configPath;
+
+    $database = new Database($config);
+
+    return $database->getConnection();
+}
