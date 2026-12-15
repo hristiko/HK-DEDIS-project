@@ -120,10 +120,10 @@
             "now_cost": 50,
             "total_points": 60,
             "minutes": 720,
-            "goals": 1,
             "assists": 3,
             "clean_sheets": 1,
-            "bonus": 3
+            "bonus": 3,
+            "goals_scored": 1
         },
         {
             "id": 106,
@@ -135,10 +135,10 @@
             "now_cost": 60,
             "total_points": 73,
             "minutes": 810,
-            "goals": 1,
             "assists": 4,
             "clean_sheets": 1,
-            "bonus": 4
+            "bonus": 4,
+            "goals_scored": 1
         },
         {
             "id": 107,
@@ -150,10 +150,10 @@
             "now_cost": 65,
             "total_points": 86,
             "minutes": 900,
-            "goals": 2,
             "assists": 0,
             "clean_sheets": 2,
-            "bonus": 5
+            "bonus": 5,
+            "goals_scored": 2
         },
         {
             "id": 108,
@@ -165,10 +165,10 @@
             "now_cost": 65,
             "total_points": 29,
             "minutes": 900,
-            "goals": 1,
             "assists": 0,
             "clean_sheets": 0,
-            "bonus": 5
+            "bonus": 5,
+            "goals_scored": 1
         },
         {
             "id": 109,
@@ -180,10 +180,10 @@
             "now_cost": 55,
             "total_points": 42,
             "minutes": 720,
-            "goals": 0,
             "assists": 0,
             "clean_sheets": 2,
-            "bonus": 3
+            "bonus": 3,
+            "goals_scored": 0
         },
         {
             "id": 110,
@@ -195,10 +195,10 @@
             "now_cost": 55,
             "total_points": 55,
             "minutes": 810,
-            "goals": 2,
             "assists": 4,
             "clean_sheets": 2,
-            "bonus": 4
+            "bonus": 4,
+            "goals_scored": 2
         },
         {
             "id": 111,
@@ -210,10 +210,10 @@
             "now_cost": 45,
             "total_points": 68,
             "minutes": 900,
-            "goals": 3,
             "assists": 0,
             "clean_sheets": 3,
-            "bonus": 5
+            "bonus": 5,
+            "goals_scored": 3
         },
         {
             "id": 112,
@@ -225,10 +225,10 @@
             "now_cost": 65,
             "total_points": 81,
             "minutes": 900,
-            "goals": 2,
             "assists": 0,
             "clean_sheets": 2,
-            "bonus": 5
+            "bonus": 5,
+            "goals_scored": 2
         },
         {
             "id": 113,
@@ -240,10 +240,10 @@
             "now_cost": 45,
             "total_points": 94,
             "minutes": 810,
-            "goals": 0,
             "assists": 0,
             "clean_sheets": 3,
-            "bonus": 4
+            "bonus": 4,
+            "goals_scored": 0
         },
         {
             "id": 114,
@@ -255,10 +255,10 @@
             "now_cost": 45,
             "total_points": 37,
             "minutes": 900,
-            "goals": 3,
             "assists": 0,
             "clean_sheets": 3,
-            "bonus": 5
+            "bonus": 5,
+            "goals_scored": 3
         },
         {
             "id": 115,
@@ -270,10 +270,10 @@
             "now_cost": 50,
             "total_points": 50,
             "minutes": 990,
-            "goals": 4,
             "assists": 1,
             "clean_sheets": 4,
-            "bonus": 6
+            "bonus": 6,
+            "goals_scored": 4
         },
         {
             "id": 116,
@@ -285,10 +285,10 @@
             "now_cost": 55,
             "total_points": 63,
             "minutes": 990,
-            "goals": 3,
             "assists": 1,
             "clean_sheets": 3,
-            "bonus": 6
+            "bonus": 6,
+            "goals_scored": 3
         },
         {
             "id": 117,
@@ -300,10 +300,10 @@
             "now_cost": 60,
             "total_points": 76,
             "minutes": 1080,
-            "goals": 4,
             "assists": 2,
             "clean_sheets": 4,
-            "bonus": 7
+            "bonus": 7,
+            "goals_scored": 4
         },
         {
             "id": 118,
@@ -315,10 +315,10 @@
             "now_cost": 60,
             "total_points": 89,
             "minutes": 1080,
-            "goals": 3,
             "assists": 2,
             "clean_sheets": 0,
-            "bonus": 7
+            "bonus": 7,
+            "goals_scored": 3
         },
         {
             "id": 119,
@@ -330,10 +330,10 @@
             "now_cost": 50,
             "total_points": 32,
             "minutes": 900,
-            "goals": 0,
             "assists": 0,
             "clean_sheets": 4,
-            "bonus": 5
+            "bonus": 5,
+            "goals_scored": 0
         },
         {
             "id": 120,
@@ -345,10 +345,10 @@
             "now_cost": 50,
             "total_points": 45,
             "minutes": 990,
-            "goals": 4,
             "assists": 1,
             "clean_sheets": 4,
-            "bonus": 6
+            "bonus": 6,
+            "goals_scored": 4
         },
         {
             "id": 121,
@@ -360,10 +360,10 @@
             "now_cost": 55,
             "total_points": 58,
             "minutes": 1080,
-            "goals": 0,
             "assists": 2,
             "clean_sheets": 5,
-            "bonus": 7
+            "bonus": 7,
+            "goals_scored": 0
         },
         {
             "id": 122,
@@ -375,10 +375,10 @@
             "now_cost": 60,
             "total_points": 71,
             "minutes": 1080,
-            "goals": 4,
             "assists": 2,
             "clean_sheets": 4,
-            "bonus": 7
+            "bonus": 7,
+            "goals_scored": 4
         },
         {
             "id": 123,
@@ -390,10 +390,10 @@
             "now_cost": 65,
             "total_points": 84,
             "minutes": 1170,
-            "goals": 0,
             "assists": 3,
             "clean_sheets": 5,
-            "bonus": 8
+            "bonus": 8,
+            "goals_scored": 0
         },
         {
             "id": 124,
@@ -405,10 +405,10 @@
             "now_cost": 65,
             "total_points": 27,
             "minutes": 1170,
-            "goals": 4,
             "assists": 3,
             "clean_sheets": 0,
-            "bonus": 8
+            "bonus": 8,
+            "goals_scored": 4
         },
         {
             "id": 125,
@@ -420,10 +420,10 @@
             "now_cost": 55,
             "total_points": 40,
             "minutes": 990,
-            "goals": 0,
             "assists": 0,
             "clean_sheets": 5,
-            "bonus": 6
+            "bonus": 6,
+            "goals_scored": 0
         },
         {
             "id": 126,
@@ -435,10 +435,10 @@
             "now_cost": 55,
             "total_points": 53,
             "minutes": 1080,
-            "goals": 0,
             "assists": 2,
             "clean_sheets": 5,
-            "bonus": 7
+            "bonus": 7,
+            "goals_scored": 0
         },
         {
             "id": 127,
@@ -450,10 +450,10 @@
             "now_cost": 45,
             "total_points": 66,
             "minutes": 1170,
-            "goals": 1,
             "assists": 3,
             "clean_sheets": 6,
-            "bonus": 8
+            "bonus": 8,
+            "goals_scored": 1
         },
         {
             "id": 128,
@@ -465,10 +465,10 @@
             "now_cost": 65,
             "total_points": 79,
             "minutes": 1170,
-            "goals": 0,
             "assists": 3,
             "clean_sheets": 5,
-            "bonus": 8
+            "bonus": 8,
+            "goals_scored": 0
         },
         {
             "id": 129,
@@ -480,10 +480,10 @@
             "now_cost": 55,
             "total_points": 92,
             "minutes": 1260,
-            "goals": 1,
             "assists": 4,
             "clean_sheets": 6,
-            "bonus": 9
+            "bonus": 9,
+            "goals_scored": 1
         },
         {
             "id": 130,
@@ -495,10 +495,10 @@
             "now_cost": 70,
             "total_points": 35,
             "minutes": 1260,
-            "goals": 0,
             "assists": 4,
             "clean_sheets": 0,
-            "bonus": 9
+            "bonus": 9,
+            "goals_scored": 0
         },
         {
             "id": 131,
@@ -510,10 +510,10 @@
             "now_cost": 45,
             "total_points": 48,
             "minutes": 1080,
-            "goals": 0,
             "assists": 0,
             "clean_sheets": 6,
-            "bonus": 7
+            "bonus": 7,
+            "goals_scored": 0
         },
         {
             "id": 132,
@@ -525,10 +525,10 @@
             "now_cost": 45,
             "total_points": 61,
             "minutes": 1170,
-            "goals": 1,
             "assists": 3,
             "clean_sheets": 6,
-            "bonus": 8
+            "bonus": 8,
+            "goals_scored": 1
         },
         {
             "id": 133,
@@ -540,10 +540,10 @@
             "now_cost": 50,
             "total_points": 74,
             "minutes": 1260,
-            "goals": 2,
             "assists": 4,
             "clean_sheets": 0,
-            "bonus": 9
+            "bonus": 9,
+            "goals_scored": 2
         },
         {
             "id": 134,
@@ -555,10 +555,10 @@
             "now_cost": 55,
             "total_points": 87,
             "minutes": 1260,
-            "goals": 1,
             "assists": 4,
             "clean_sheets": 6,
-            "bonus": 9
+            "bonus": 9,
+            "goals_scored": 1
         },
         {
             "id": 135,
@@ -570,10 +570,10 @@
             "now_cost": 60,
             "total_points": 30,
             "minutes": 450,
-            "goals": 2,
             "assists": 0,
             "clean_sheets": 0,
-            "bonus": 10
+            "bonus": 10,
+            "goals_scored": 2
         },
         {
             "id": 136,
@@ -585,10 +585,10 @@
             "now_cost": 60,
             "total_points": 43,
             "minutes": 450,
-            "goals": 1,
             "assists": 0,
             "clean_sheets": 0,
-            "bonus": 10
+            "bonus": 10,
+            "goals_scored": 1
         }
     ]
 }

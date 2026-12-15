@@ -53,7 +53,7 @@ renderPageStart($user === null ? 'Welcome' : 'Dashboard', 'dashboard', [
         ['Transfer Assistant', 'Find eligible replacement players.', '/feature.php?view=transfers']
     ] as [$title, $description, $url]): ?>
         <section>
-            <small class="muted">In development</small>
+            <small class="muted"><?= $url === '/players.php' ? 'Available' : 'In development' ?></small>
             <h3><?= escapeHtml($title) ?></h3>
             <p><?= escapeHtml($description) ?></p>
             <?php if ($user !== null): ?>

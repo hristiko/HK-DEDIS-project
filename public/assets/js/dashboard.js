@@ -21,8 +21,14 @@ async function loadDashboard() {
         body.replaceChildren();
         for (const player of players) {
             const price = player.price_millions === null ? '—' : `£${Number(player.price_millions).toFixed(1)}m`;
-            const values = [player.web_name, player.club, player.position, price, player.total_points, player.minutes];
+            const values = [player.club, player.position, price, player.total_points, player.minutes];
             const row = document.createElement('tr');
+            const name = document.createElement('td');
+            const link = document.createElement('a');
+            link.href = '/player.php?id=' + encodeURIComponent(player.id);
+            link.textContent = player.web_name;
+            name.appendChild(link);
+            row.appendChild(name);
             for (const value of values) {
                 const cell = document.createElement('td');
                 cell.textContent = value ?? '—';

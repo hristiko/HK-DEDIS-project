@@ -1,65 +1,58 @@
-<?php declare(strict_types=1);
+<?php
+declare(strict_types=1);
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 
-if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
-    http_response_code(405);
-    header('Allow: GET');
-
-    echo json_encode([
-        'status' => 'error',
-        'message' => 'Method not allowed.'
-    ]);
-
+function playerError(int $code, string $message): void
+{
+    http_response_code($code);
+    echo json_encode(['status' => 'error', 'message' => $message]);
     exit;
+}
+
+if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
+    header('Allow: GET');
+    playerError(405, 'Method not allowed.');
 }
 
 try {
     require_once __DIR__ . '/../../src/bootstrap.php';
-
     if (!AuthSession::isAuthenticated()) {
-        http_response_code(401);
+        playerError(401, 'Authentication required.');
+    }
 
-        echo json_encode([
-            'status' => 'error',
-            'message' => 'Authentication required.'
-        ]);
-
-        exit;
+    $mode = $_GET['mode'] ?? 'preview';
+    if (!in_array($mode, ['preview', 'search', 'profile'], true)) {
+        playerError(400, 'Invalid player API mode.');
     }
 
     $config = require __DIR__ . '/../../config/app.php';
-
-    $pdo = createDatabaseConnection();
-
-    $repository = new PlayerRepository($pdo);
-
+    $season = $config['active_season'];
+    $repository = new PlayerRepository(createDatabaseConnection());
     $service = new PlayerService($repository);
+    $response = ['status' => 'ok', 'season' => $season];
 
-    $players = $service->getPreview(
-        $config['active_season']
-    );
+    if ($mode === 'search') {
+        $response = array_merge($response, $service->getSearch($season, $_GET));
+        $response['count'] = count($response['data']);
+    } elseif ($mode === 'profile') {
+        $player = $service->getProfile($season, $_GET);
+        if ($player === null) {
+            playerError(404, 'Player not found in the active season.');
+        }
+        $response['data'] = $player;
+    } else {
+        // Keep the original response format for the dashboard.
+        $players = $service->getPreview($season);
+        $response['count'] = count($players);
+        $response['data'] = $players;
+    }
 
-    $response = [
-        'status' => 'ok',
-        'season' => $config['active_season'],
-        'count' => count($players),
-        'data' => $players
-    ];
-
-    echo json_encode(
-        $response,
-        JSON_THROW_ON_ERROR
-    );
-
+    echo json_encode($response, JSON_THROW_ON_ERROR | JSON_INVALID_UTF8_SUBSTITUTE);
+} catch (InvalidArgumentException $exception) {
+    playerError(400, $exception->getMessage());
 } catch (Throwable $exception) {
-    http_response_code(500);
-
     error_log($exception->getMessage());
-
-    echo json_encode([
-        'status' => 'error',
-        'message' => 'Unable to retrieve player data.'
-    ]);
+    playerError(500, 'Unable to retrieve player data.');
 }

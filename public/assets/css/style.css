@@ -369,3 +369,26 @@ footer { background: white; border-top: 1px solid var(--border); padding: 18px 2
     .stats-grid, .feature-grid { grid-template-columns: 1fr; }
     .hero { padding: 24px; }
 }
+
+/* Player Explorer and player profiles */
+.filter-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 16px;
+    align-items: end;
+}
+.filter-grid label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; }
+.filter-grid input, .filter-grid select {
+    width: 100%; padding: 10px 12px; border: 1px solid var(--border);
+    border-radius: 6px; background: white; color: var(--text); font: inherit;
+    font-weight: normal;
+}
+.filter-grid input:focus, .filter-grid select:focus { outline: 2px solid var(--primary); outline-offset: 1px; }
+.filter-actions, .pagination { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.secondary-button { background: white; color: var(--primary); border: 1px solid var(--primary); }
+.secondary-button:hover { background: #f0e9f2; }
+.pagination { justify-content: space-between; margin-top: 20px; font-size: 14px; }
+.profile-details { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin: 0; }
+.profile-details div { background: var(--background); padding: 16px; border-radius: 6px; }
+.profile-details dt { font-size: 13px; color: var(--text-secondary); }
+.profile-details dd { margin: 5px 0 0; font-size: 20px; font-weight: 600; overflow-wrap: anywhere; }
