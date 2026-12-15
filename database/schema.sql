@@ -169,3 +169,12 @@ JOIN fixtures f ON f.id = h.fixture_id AND f.season_id = p.season_id
 JOIN gameweeks g ON g.id = f.gameweek_id AND g.season_id = p.season_id
 WHERE f.finished = TRUE AND g.finished = TRUE AND g.data_checked = TRUE
 GROUP BY p.season_id, p.id, g.id, g.gameweek_number;
+
+-- Version 0.3: provenance of independent imported squads.
+CREATE TABLE IF NOT EXISTS squad_imports (
+    squad_id INT UNSIGNED PRIMARY KEY,
+    manager_id INT UNSIGNED NOT NULL,
+    gameweek_number INT UNSIGNED NOT NULL,
+    source VARCHAR(20) NOT NULL,
+    FOREIGN KEY (squad_id) REFERENCES squads(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

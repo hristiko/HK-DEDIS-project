@@ -32,6 +32,7 @@ try {
         'player_fixture_stats',
         'player_price_history',
         'data_updates',
+        'squad_imports',
         'player_gameweek_stats'
     ];
 

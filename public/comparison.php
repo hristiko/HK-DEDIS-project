@@ -35,7 +35,7 @@ renderPageStart('Player Comparison', 'comparison', [
                 <tbody id="comparison-rows"></tbody>
             </table>
         </div>
-        <p class="muted">Average points use gameweeks with recorded points only. Recent metrics require five known values in the same last five completed and checked gameweeks; missing data is not assumed to be zero.</p>
+        <p class="muted">Average points use gameweeks with recorded points only. Recent metrics require five known values in the same last five completed and checked gameweeks; confirmed blanks in the fixed demo roster count as zero for recent metrics; unknown values remain unavailable.</p>
     </section>
     <section>
         <h2>Performance charts</h2>

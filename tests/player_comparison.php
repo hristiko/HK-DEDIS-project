@@ -49,7 +49,7 @@ try {
     $wilson = $result[0]['metrics'];
     check($wilson['recorded_points_weeks'] === 14 && abs($wilson['average_points'] - 65 / 14) < 0.00001, 'Wilson average uses recorded weeks');
     check($wilson['recent_gameweeks'] === [11, 12, 13, 14, 15], 'Recent window does not skip missing gameweeks');
-    check($wilson['recent_average_points'] === null && $wilson['recent_total_minutes'] === null && $wilson['recent_points_weeks'] === 4, 'Wilson missing week handled correctly');
+    check((float) $wilson['recent_average_points'] === 5.0 && $wilson['recent_total_minutes'] === 450 && $wilson['recent_points_weeks'] === 5, 'Wilson confirmed demo blank counts as zero');
     check($result[0]['gameweeks'][12]['total_points'] === 9 && $result[0]['gameweeks'][12]['minutes'] === 180, 'Double gameweek aggregated');
     check(abs($result[1]['metrics']['points_per_million'] - 120 / 8.7) < 0.00001, 'Brown points per million');
     check($service->getComparison('NO_SUCH_SEASON', $input) === null, 'Comparison respects active season');

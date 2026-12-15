@@ -51,7 +51,7 @@ renderPageStart('Player profile', 'players', [
         </section>
         <section>
             <h2>Gameweek history</h2>
-            <p class="muted">Multiple recorded fixtures in a gameweek are combined. A dash means unavailable; no recorded fixtures does not establish zero points.</p>
+            <p class="muted">Multiple recorded fixtures in a gameweek are combined. A dash means no recorded value. Confirmed blanks are labelled for the fixed demo roster; other missing records do not establish zero points.</p>
             <p id="gameweek-empty" class="muted" hidden>No completed gameweeks available.</p>
             <div class="table-wrapper" id="gameweek-table" hidden>
                 <table class="data-table">

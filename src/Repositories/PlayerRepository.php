@@ -133,7 +133,12 @@ class PlayerRepository
         $statement = $this->pdo->prepare(
             'SELECT g.gameweek_number, g.name, h.fixture_count,
                     h.total_points, h.minutes, h.goals, h.assists,
-                    h.clean_sheets, h.bonus
+                    h.clean_sheets, h.bonus,
+                    CASE WHEN s.name = \'DEMO\' THEN (
+                        SELECT COUNT(*) FROM fixtures f WHERE f.gameweek_id = g.id
+                        AND f.season_id = p.season_id
+                        AND (f.home_club_id = p.club_id OR f.away_club_id = p.club_id)
+                    ) ELSE NULL END AS expected_demo_fixtures
              FROM players p
              JOIN seasons s ON s.id = p.season_id
              JOIN gameweeks g ON g.season_id = p.season_id
@@ -145,6 +150,32 @@ class PlayerRepository
         );
         $statement->execute(['season' => $season, 'id' => $id]);
         return $statement->fetchAll();
+    }
+
+    public function findRecentTransferData(int $seasonId, array $ids, bool $demo): array
+    {
+        if ($ids === []) return [];
+        $placeholders = implode(',', array_fill(0, count($ids), '?'));
+        $expected = $demo ? ' (SELECT COUNT(*) FROM fixtures f WHERE f.gameweek_id = g.id
+            AND f.season_id = p.season_id AND (f.home_club_id = p.club_id OR f.away_club_id = p.club_id)) ' : 'NULL';
+        $statement = $this->pdo->prepare(
+            "SELECT p.id, p.total_points AS season_points, g.gameweek_number,
+                    h.fixture_count, h.total_points, h.minutes, $expected AS expected_demo_fixtures
+             FROM players p
+             LEFT JOIN gameweeks g ON g.season_id = p.season_id AND g.finished = TRUE AND g.data_checked = TRUE
+             LEFT JOIN player_gameweek_stats h ON h.player_id = p.id AND h.gameweek_id = g.id
+                 AND h.season_id = p.season_id
+             WHERE p.season_id = ? AND p.id IN ($placeholders)
+             ORDER BY p.id, g.gameweek_number"
+        );
+        $statement->execute([$seasonId, ...$ids]);
+        $result = [];
+        foreach ($statement->fetchAll() as $row) {
+            $id = (int) $row['id'];
+            if (!isset($result[$id])) $result[$id] = ['total_points' => $row['season_points'], 'weeks' => []];
+            if ($row['gameweek_number'] !== null) $result[$id]['weeks'][] = $row;
+        }
+        return $result;
     }
 
     public function findPriceHistory(string $season, int $id): array

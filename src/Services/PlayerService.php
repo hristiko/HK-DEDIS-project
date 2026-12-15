@@ -184,6 +184,22 @@ class PlayerService
         $points = array_filter(array_column($weeks, 'total_points'),
             static fn($value) => $value !== null);
         $recent = array_slice($weeks, -5);
+        foreach ($recent as &$week) {
+            // Fixed demo rosters allow a confirmed blank to count as zero.
+            // In live data a missing row may also be caused by a club transfer.
+            $expected = $week['expected_demo_fixtures'] ?? null;
+            if ($expected !== null) {
+                $recorded = (int) ($week['fixture_count'] ?? 0);
+                if ((int) $expected === 0 && $recorded === 0) {
+                    $week['total_points'] = 0;
+                    $week['minutes'] = 0;
+                } elseif ((int) $expected !== $recorded) {
+                    $week['total_points'] = null;
+                    $week['minutes'] = null;
+                }
+            }
+        }
+        unset($week);
         $recentPoints = array_filter(array_column($recent, 'total_points'),
             static fn($value) => $value !== null);
         $recentMinutes = array_filter(array_column($recent, 'minutes'),

@@ -32,11 +32,19 @@ class SquadRepository
         return $statement->fetchAll();
     }
 
+    public function findExternalIds(int $seasonId): array
+    {
+        $statement = $this->pdo->prepare('SELECT fpl_id, id FROM players WHERE season_id = ?');
+        $statement->execute([$seasonId]);
+        return array_column($statement->fetchAll(), 'id', 'fpl_id');
+    }
+
     public function findAll(int $userId, int $seasonId): array
     {
         $statement = $this->pdo->prepare(
-            'SELECT id, name, budget FROM squads
-             WHERE user_id = ? AND season_id = ? ORDER BY id DESC'
+            'SELECT s.id, s.name, s.budget, i.manager_id, i.gameweek_number, i.source
+             FROM squads s LEFT JOIN squad_imports i ON i.squad_id = s.id
+             WHERE s.user_id = ? AND s.season_id = ? ORDER BY s.id DESC'
         );
         $statement->execute([$userId, $seasonId]);
         return $statement->fetchAll();
@@ -52,7 +60,7 @@ class SquadRepository
     }
 
     public function save(int $userId, int $seasonId, ?int $id,
-                         string $name, int $budget, array $playerIds): ?int
+                         string $name, int $budget, array $playerIds, ?array $origin = null): ?int
     {
         $this->pdo->beginTransaction();
         try {
@@ -84,6 +92,12 @@ class SquadRepository
             );
             foreach ($playerIds as $playerId) {
                 $statement->execute([$id, $playerId]);
+            }
+            if ($origin !== null) {
+                $statement = $this->pdo->prepare(
+                    'INSERT INTO squad_imports (squad_id, manager_id, gameweek_number, source) VALUES (?, ?, ?, ?)'
+                );
+                $statement->execute([$id, $origin['manager_id'], $origin['gameweek_number'], $origin['source']]);
             }
             $this->pdo->commit();
             return $id;

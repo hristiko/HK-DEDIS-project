@@ -1,4 +1,4 @@
-# Run on the local development database with the Version 0.2 DEMO data.
+# Run on the local development database with the Version 0.3 DEMO data.
 # Run each file in its own PHP process and stop at the first failure.
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
@@ -12,7 +12,8 @@ $files = @(
     "tests/player_history.php",
     "tests/player_comparison.php",
     "tests/dashboard.php",
-    "tests/integration.php"
+    "tests/integration.php",
+    "tests/transfers_import.php"
 )
 
 Push-Location $root
@@ -24,7 +25,7 @@ try {
             throw "Failed: $file"
         }
     }
-    Write-Host "`nVersion 0.2 checks passed."
+    Write-Host "`nVersion 0.3 checks passed."
 } finally {
     Pop-Location
 }

@@ -27,7 +27,7 @@ function renderPageStart(string $title, string $activePage = '', array $scripts 
         'players' => ['Player Explorer', '/players.php'],
         'comparison' => ['Player Comparison', '/comparison.php'],
         'squads' => ['Squad Builder', '/squads.php'],
-        'transfers' => ['Transfer Assistant', '/feature.php?view=transfers']
+        'transfers' => ['Transfer Assistant', '/transfers.php']
     ];
     ?>
 <!DOCTYPE html>

@@ -112,9 +112,9 @@ function renderComparison() {
         ['Recorded points coverage', item => `${item.metrics.recorded_points_weeks}/${item.metrics.completed_weeks} GW`],
         ['Recent gameweeks', item => item.metrics.recent_gameweeks.join(', ') || '—'],
         ['Last five average points', item => numberText(item.metrics.recent_average_points, 2)],
-        ['Last five points coverage', item => `${item.metrics.recent_points_weeks}/5 GW`],
+        ['Last five known points values', item => `${item.metrics.recent_points_weeks}/5 GW`],
         ['Last five total minutes', item => item.metrics.recent_total_minutes],
-        ['Last five minutes coverage', item => `${item.metrics.recent_minutes_weeks}/5 GW`],
+        ['Last five known minutes values', item => `${item.metrics.recent_minutes_weeks}/5 GW`],
         ['Points per £1m', item => numberText(item.metrics.points_per_million, 2)]
     ];
     for (const [label, read] of rows) {
@@ -130,7 +130,8 @@ function renderComparison() {
     for (const week of comparisonWeeks()) {
         const a = first.gameweeks.find(record => record.gameweek_number === week);
         const b = second.gameweeks.find(record => record.gameweek_number === week);
-        addComparisonRow(historyBody, [week, a?.total_points, b?.total_points, a?.minutes, b?.minutes]);
+        const recorded = (row, key) => row?.[key] ?? (row?.expected_demo_fixtures != null && Number(row.expected_demo_fixtures) === 0 && row.fixture_count == null ? 'Blank' : null);
+        addComparisonRow(historyBody, [week, recorded(a, 'total_points'), recorded(b, 'total_points'), recorded(a, 'minutes'), recorded(b, 'minutes')]);
     }
     document.getElementById('comparison-history-note').hidden = comparisonWeeks().length !== 0;
 }

@@ -7,6 +7,10 @@ $features = [
     'transfers' => 'Transfer Assistant'
 ];
 $view = $_GET['view'] ?? '';
+if ($view === 'transfers') {
+    header('Location: /transfers.php');
+    exit;
+}
 if ($view === 'comparison') {
     header('Location: /comparison.php');
     exit;

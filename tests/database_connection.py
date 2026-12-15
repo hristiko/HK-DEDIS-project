@@ -14,7 +14,7 @@ def main():
         required = {
             "seasons", "clubs", "players", "users", "squads", "squad_players",
             "gameweeks", "fixtures", "player_fixture_stats", "player_price_history",
-            "data_updates", "player_gameweek_stats"
+            "data_updates", "squad_imports", "player_gameweek_stats"
         }
         print("Python database connection successful.")
         for table in sorted(required):

@@ -22,6 +22,20 @@ renderPageStart('Squad Builder', 'squads', ['/assets/js/squads.js']);
         <ul id="saved-summary" class="squad-summary"></ul>
     </section>
     <section>
+        <h2>Import published squad</h2>
+        <p>Import an independent copy of a published squad using its Manager ID. Edit the composition and budget before saving.</p>
+        <?php if ($config['active_season'] === 'DEMO'): ?>
+            <p class="muted">Synthetic example: Manager ID 1001, gameweek 15.</p>
+        <?php elseif (!$config['allow_live_squad_import']): ?>
+            <p class="muted">Live import is disabled pending authorization.</p>
+        <?php endif; ?>
+        <form id="import-form" class="filter-actions">
+            <label>Manager ID <input id="manager-id" type="number" min="1" max="4294967295" step="1" required></label>
+            <button type="submit" id="import-button" <?= $config['active_season'] !== 'DEMO' && !$config['allow_live_squad_import'] ? 'disabled' : '' ?>>Import squad</button>
+        </form>
+        <p id="import-origin" role="status" class="muted"></p>
+    </section>
+    <section>
         <h2>Squad details</h2>
         <form id="squad-form">
             <div class="filter-grid">

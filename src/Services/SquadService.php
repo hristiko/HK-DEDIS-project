@@ -97,9 +97,12 @@ class SquadService
         return $value;
     }
 
-    public function save(int $userId, string $season, array $input): ?int
+    public function save(int $userId, string $season, array $input, ?array $origin = null): ?int
     {
         $id = isset($input['id']) ? $this->positiveId($input['id']) : null;
+        if ($origin !== null && $id !== null) {
+            throw new InvalidArgumentException('Save the imported squad as a new squad.');
+        }
         $name = $input['name'] ?? '';
         $budget = $input['budget'] ?? self::DEFAULT_BUDGET;
         $ids = $input['player_ids'] ?? null;
@@ -122,7 +125,7 @@ class SquadService
         if ($result['errors'] !== []) {
             throw new InvalidArgumentException(implode(' ', $result['errors']));
         }
-        return $this->repository->save($userId, $seasonId, $id, trim($name), $budget, $ids);
+        return $this->repository->save($userId, $seasonId, $id, trim($name), $budget, $ids, $origin);
     }
 
     public function delete(int $userId, string $season, array $input): bool

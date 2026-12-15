@@ -22,6 +22,9 @@ let selected = [];
 let replaceId = null;
 let dirty = false;
 let busy = false;
+let importToken = null;
+const importButton = document.getElementById('import-button');
+const importDisabled = importButton.disabled;
 
 function money(value) {
     return `${value < 0 ? '-' : ''}£${(Math.abs(value) / 10).toFixed(1)}m`;
@@ -87,6 +90,9 @@ async function loadSquads(id = null) {
 function openSquad(id) {
     const squad = squads.find(s => s.id === id);
     squadId = squad ? squad.id : null;
+    importToken = null;
+    document.getElementById('import-origin').textContent = squad && squad.manager_id !== null && squad.manager_id !== undefined
+        ? `Source: ${squad.source} Manager ${squad.manager_id}, gameweek ${squad.gameweek_number}.` : '';
     selected = squad ? [...squad.player_ids] : [];
     nameInput.value = squad ? squad.name : '';
     budgetInput.value = ((squad ? squad.budget : defaultBudget) / 10).toFixed(1);
@@ -193,6 +199,8 @@ function render() {
         row.appendChild(actionButton('Remove', () => removePlayer(id)));
         positions.appendChild(row);
     }
+    importButton.disabled = busy || importDisabled;
+    document.getElementById('manager-id').disabled = busy || importDisabled;
     savedSelect.disabled = busy;
     newButton.disabled = busy;
     deleteButton.disabled = busy || squadId === null;
@@ -280,7 +288,7 @@ document.getElementById('squad-form').addEventListener('submit', async event => 
     let saved = false;
     try {
         const response = await requestSquads({action: 'save', id: squadId,
-            name: nameInput.value, budget: result.budget, player_ids: selected});
+            name: nameInput.value, budget: result.budget, player_ids: selected, import_token: importToken});
         squadId = response.id;
         dirty = false;
         saved = true;
@@ -312,6 +320,27 @@ deleteButton.addEventListener('click', async () => {
         busy = false;
         render();
     }
+});
+
+document.getElementById('import-form').addEventListener('submit', async event => {
+    event.preventDefault();
+    if (busy || importDisabled || !canDiscard()) return;
+    const managerId = Number(document.getElementById('manager-id').value);
+    if (!Number.isInteger(managerId) || managerId < 1 || managerId > 4294967295) return;
+    busy = true;
+    render();
+    try {
+        const response = await requestSquads({action: 'import', manager_id: managerId});
+        openSquad(null);
+        importToken = response.import_token;
+        selected = response.data.player_ids.map(Number);
+        nameInput.value = `Imported squad ${managerId}`;
+        dirty = true;
+        document.getElementById('import-origin').textContent = `Source: ${response.data.source} Manager ${managerId}, gameweek ${response.data.gameweek_number}. Unsaved copy.`;
+        showMessage('Squad imported into the editor. Review its current cost and save your copy.');
+    } catch (error) {
+        showMessage(error.message, true);
+    } finally { busy = false; render(); }
 });
 
 loadSquads().then(() => showMessage('')).catch(error => showMessage(error.message, true));

@@ -11,6 +11,15 @@ require_once __DIR__ . '/Services/AuthService.php';
 require_once __DIR__ . '/Repositories/SquadRepository.php';
 require_once __DIR__ . '/Services/SquadService.php';
 
+require_once __DIR__ . '/Strategies/TransferStrategy.php';
+require_once __DIR__ . '/Strategies/SeasonPointsStrategy.php';
+require_once __DIR__ . '/Strategies/RecentFormStrategy.php';
+require_once __DIR__ . '/Strategies/PlayingTimeStrategy.php';
+require_once __DIR__ . '/Services/TransferService.php';
+require_once __DIR__ . '/Adapters/SquadImportAdapter.php';
+require_once __DIR__ . '/Adapters/FplSquadAdapter.php';
+require_once __DIR__ . '/Services/SquadImportService.php';
+
 require_once __DIR__ . '/AuthSession.php';
 
 function createDatabaseConnection(): PDO

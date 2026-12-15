@@ -12,7 +12,7 @@ function check(bool $condition, string $message): void
 
 try {
     $config = require __DIR__ . '/../config/app.php';
-    check($config['version'] === '0.2.0', 'Unexpected application version');
+    check($config['version'] === '0.3.0', 'Unexpected application version');
     $season = 'DEMO';
     $pdo = createDatabaseConnection();
     $players = new PlayerService(new PlayerRepository($pdo));
@@ -66,7 +66,7 @@ try {
             "Player $id comparison metrics differ from profile records");
     }
     echo "OK: Comparison metrics and profile history use the same gameweeks.\n";
-    echo "Version 0.2 integration checks passed.\n";
+    echo "Version 0.3 integration checks passed.\n";
 } catch (Throwable $error) {
     fwrite(STDERR, 'Integration check failed: ' . $error->getMessage() . PHP_EOL);
     exit(1);

@@ -35,14 +35,46 @@ try {
             squadResponse(403, ['status' => 'error', 'message' => 'Invalid request token. Reload the page.']);
         }
     }
-    $service = new SquadService(new SquadRepository(createDatabaseConnection()));
+    $repository = new SquadRepository(createDatabaseConnection());
+    $service = new SquadService($repository);
     if ($method === 'GET') {
         squadResponse(200, array_merge(['status' => 'ok', 'season' => $season],
             $service->getEditor($userId, $season)));
     }
     $action = $input['action'] ?? '';
+    if ($action === 'import') {
+        $managerId = $input['manager_id'] ?? null;
+        if (!is_int($managerId) || $managerId < 1 || $managerId > 4294967295) {
+            throw new InvalidArgumentException('Enter a positive numeric Manager ID.');
+        }
+        $demo = $season === 'DEMO';
+        if (!$demo && (!$config['allow_live_squad_import'] || $season !== $config['live_season'])) {
+            squadResponse(403, ['status' => 'error', 'message' => 'Live squad import is not enabled for this season.']);
+        }
+        if (!$demo && time() - ($_SESSION['last_import_request'] ?? 0) < 10) {
+            squadResponse(429, ['status' => 'error', 'message' => 'Please wait before requesting another import.']);
+        }
+        $_SESSION['last_import_request'] = time();
+        unset($_SESSION['import_preview']);
+        $importer = new SquadImportService($repository, new FplSquadAdapter($demo));
+        $preview = $importer->preview($season, $managerId);
+        $token = bin2hex(random_bytes(24));
+        $_SESSION['import_preview'] = ['token' => $token, 'season' => $season,
+            'origin' => $preview, 'created_at' => time()];
+        squadResponse(200, ['status' => 'ok', 'data' => $preview, 'import_token' => $token]);
+    }
     if ($action === 'save') {
-        $id = $service->save($userId, $season, $input);
+        $origin = null;
+        if (isset($input['import_token'])) {
+            $preview = $_SESSION['import_preview'] ?? null;
+            if (!is_string($input['import_token']) || !$preview || $preview['season'] !== $season ||
+                time() - $preview['created_at'] > 1800 || !hash_equals($preview['token'], $input['import_token'])) {
+                throw new InvalidArgumentException('Import preview expired. Import the squad again.');
+            }
+            $origin = $preview['origin'];
+        }
+        $id = $service->save($userId, $season, $input, $origin);
+        if ($origin !== null && $id !== null) unset($_SESSION['import_preview']);
         if ($id === null) {
             squadResponse(404, ['status' => 'error', 'message' => 'Squad not found.']);
         }
