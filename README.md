@@ -22,7 +22,7 @@ python -m venv .venv
 python -m pip install -r requirements.txt
 php tests/database_connection.php
 python -m tests.database_connection
-python data_pipeline/import_fpl.py
+python data_pipeline/import_history.py
 php -S localhost:8000 -t public
 ```
 
@@ -37,9 +37,9 @@ The sample importer creates/updates six fictional clubs and 36 fictional players
 - Registration, login, logout and protected player preview API
 - Shared page layout, navigation and player preview dashboard
 
-Player Explorer supports name search, club and position filters, price ranges, sorting and pagination. Individual player profiles display the stored season statistics. The Squad Builder supports creating, editing, replacing players in, saving and deleting hypothetical squads. Gameweek history, fixtures, comparison and recommendations are not yet implemented. The dashboard displays up to ten players, not the total number of players in the database.
+Player Explorer supports name search, club and position filters, price ranges, sorting and pagination. Individual player profiles display the stored season statistics. The Squad Builder supports creating, editing, replacing players in, saving and deleting hypothetical squads. Gameweek and fixture history is now stored in MySQL. The profile interface still displays season statistics only; charts, comparison and recommendations are planned. The dashboard displays up to ten players, not the total number of players in the database.
 
-The application uses synthetic data by default. The optional `--live` importer is reserved for authorized FPL API access and has not been verified here. Scheduled updates and faculty hosting are planned, not implemented.
+The application uses synthetic data by default. The optional `--live` mode is reserved for authorized FPL API access and has not been verified here. Scheduled updates and faculty hosting are planned, not implemented.
 
 ## Configuration and security
 
@@ -58,3 +58,15 @@ Open `/squads.php` after logging in. Create and name a squad, select players, an
 Run `php tests/squad_validation.php` to test the rules without connecting to MySQL. Then run `php tests/squad_management.php` on your local development database with the 36-player DEMO dataset imported. This integration test creates two temporary test accounts and squads and cleans them up on completion, including ordinary failures. Do not run it against a production database. It tests ownership, saving, editing, replacement, removal, invalid requests, transaction rollback and deletion. It does not modify existing users, squads or player prices.
 
 The protected `/api/squads.php` endpoint uses GET to load the editor and POST with a valid session token for save and delete actions. The selected player IDs and budget are validated on the server, using the active season and authenticated account. No database migration or new dependency is required for Stage C.
+
+## Version 0.2: historical data
+
+For an existing Version 0.1 database, connect as root in MySQL Workbench, select `fpl_insight` and execute `database/02_history.sql` once. The migration is additive and can be repeated; it does not delete or recreate existing tables. Fresh installations can use the updated `database/schema.sql` instead.
+
+With the Python virtual environment active, run `python data_pipeline/import_history.py` from the project root. This imports the current demo player snapshot, 17 gameweeks (15 completed), 51 fixtures, 540 player-fixture records and 108 dated price observations in one transaction. Repeating the import updates matching records rather than duplicating them. The 36 demo players retain their existing identifiers and totals. Gameweeks 13 and 14 include a double and blank gameweek for two fictional clubs. The synthetic snapshot is dated 21 November 2026; the dates and prices are illustrative.
+
+`player_gameweek_stats` is a SQL view aggregating completed, checked fixture records. A double gameweek sums both recorded fixtures. A missing row is not automatically zero, and if a recorded fixture has an unknown metric its gameweek sum is NULL. The view aggregates available records, not a guarantee of complete coverage. `player_price_history` stores one observation per player per date, not fixture prices reconstructed as daily prices. `data_updates` stores the UTC timestamp of the last successful combined import. Run the combined importer rather than the old bootstrap-only script to keep the snapshot and history consistent.
+
+The optional `python data_pipeline/import_history.py --live` mode fetches the bootstrap snapshot, fixtures and individual player histories sequentially. Only use this with appropriate authorization; it has not been run against the live API here. The configured season must match the source season. Data collection and validation finish before the database transaction starts. Automatic scheduling and persistent failure logs are not implemented.
+
+To regenerate the fictional historical dataset after changing the demo player snapshot, use `python data_pipeline/generate_demo_history.py`, then run the combined importer. The generator assumes six fictional clubs and distributes the existing season statistics across 15 fixtures per club.

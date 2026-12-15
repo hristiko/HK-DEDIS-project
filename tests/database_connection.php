@@ -26,7 +26,13 @@ try {
         'players',
         'users',
         'squads',
-        'squad_players'
+        'squad_players',
+        'gameweeks',
+        'fixtures',
+        'player_fixture_stats',
+        'player_price_history',
+        'data_updates',
+        'player_gameweek_stats'
     ];
 
     echo PHP_EOL . "Prototype tables:" . PHP_EOL;
