@@ -182,4 +182,14 @@ class PlayerRepository
         $statement->execute(['season' => $season, 'id' => $id]);
         return $statement->fetchAll();
     }
+    public function findComparisonOptions(string $season): array
+    {
+        $statement = $this->pdo->prepare(
+            'SELECT p.id, p.web_name, p.first_name, p.last_name,
+                    p.position, c.name AS club ' . $this->playerJoins() .
+            ' ORDER BY p.web_name, p.id'
+        );
+        $statement->execute(['season' => $season]);
+        return $statement->fetchAll();
+    }
 }

@@ -48,12 +48,12 @@ renderPageStart($user === null ? 'Welcome' : 'Dashboard', 'dashboard', [
 <div class="feature-grid">
     <?php foreach ([
         ['Player Explorer', 'Search and filter player statistics.', '/players.php'],
-        ['Player Comparison', 'Compare players by price and performance.', '/feature.php?view=comparison'],
+        ['Player Comparison', 'Compare players by price and performance.', '/comparison.php'],
         ['Squad Builder', 'Create and manage hypothetical squads.', '/squads.php'],
         ['Transfer Assistant', 'Find eligible replacement players.', '/feature.php?view=transfers']
     ] as [$title, $description, $url]): ?>
         <section>
-            <small class="muted"><?= in_array($url, ['/players.php', '/squads.php'], true) ? 'Available' : 'In development' ?></small>
+            <small class="muted"><?= in_array($url, ['/players.php', '/comparison.php', '/squads.php'], true) ? 'Available' : 'In development' ?></small>
             <h3><?= escapeHtml($title) ?></h3>
             <p><?= escapeHtml($description) ?></p>
             <?php if ($user !== null): ?>

@@ -4,10 +4,13 @@ require_once __DIR__ . '/../src/Views/layout.php';
 requireAuthenticatedPage();
 
 $features = [
-    'comparison' => 'Player Comparison',
     'transfers' => 'Transfer Assistant'
 ];
 $view = $_GET['view'] ?? '';
+if ($view === 'comparison') {
+    header('Location: /comparison.php');
+    exit;
+}
 if ($view === 'squads') {
     header('Location: /squads.php');
     exit;

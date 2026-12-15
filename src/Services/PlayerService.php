@@ -142,4 +142,65 @@ class PlayerService
             'fixtures' => $this->repository->findUpcomingFixtures($season, $id)
         ];
     }
+    public function getComparisonOptions(string $season): array
+    {
+        return $this->repository->findComparisonOptions($season);
+    }
+
+    public function getComparison(string $season, array $input): ?array
+    {
+        $firstId = $this->positiveInteger($this->readParameter($input, 'first_id'), 'first player ID');
+        $secondId = $this->positiveInteger($this->readParameter($input, 'second_id'), 'second player ID');
+        if ($firstId === $secondId) {
+            throw new InvalidArgumentException('Choose two different players.');
+        }
+
+        $players = [];
+        foreach ([$firstId, $secondId] as $id) {
+            $player = $this->repository->findById($season, $id);
+            if ($player === null) {
+                return null;
+            }
+            $player = $this->preparePlayer($player);
+            $weeks = $this->repository->findGameweekHistory($season, $id);
+            foreach ($weeks as &$week) {
+                foreach (['gameweek_number', 'total_points', 'minutes'] as $field) {
+                    $week[$field] = $week[$field] === null ? null : (int) $week[$field];
+                }
+            }
+            unset($week);
+            $players[] = [
+                'player' => $player,
+                'metrics' => self::calculateMetrics($player, $weeks),
+                'gameweeks' => $weeks
+            ];
+        }
+        return $players;
+    }
+
+    // Gameweeks are ordered chronologically and already aggregated by SQL.
+    public static function calculateMetrics(array $player, array $weeks): array
+    {
+        $points = array_filter(array_column($weeks, 'total_points'),
+            static fn($value) => $value !== null);
+        $recent = array_slice($weeks, -5);
+        $recentPoints = array_filter(array_column($recent, 'total_points'),
+            static fn($value) => $value !== null);
+        $recentMinutes = array_filter(array_column($recent, 'minutes'),
+            static fn($value) => $value !== null);
+        $price = (int) $player['price'];
+        $totalPoints = $player['total_points'];
+
+        return [
+            'average_points' => count($points) > 0 ? array_sum($points) / count($points) : null,
+            'recorded_points_weeks' => count($points),
+            'completed_weeks' => count($weeks),
+            'recent_gameweeks' => array_map('intval', array_column($recent, 'gameweek_number')),
+            'recent_points_weeks' => count($recentPoints),
+            'recent_minutes_weeks' => count($recentMinutes),
+            'recent_average_points' => count($recentPoints) === 5 ? array_sum($recentPoints) / 5 : null,
+            'recent_total_minutes' => count($recentMinutes) === 5 ? array_sum($recentMinutes) : null,
+            'points_per_million' => $price > 0 && $totalPoints !== null ? (float) $totalPoints / ($price / 10) : null
+        ];
+    }
 }
