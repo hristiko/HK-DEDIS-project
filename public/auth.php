@@ -1,6 +1,6 @@
 <?php declare(strict_types=1);
 
-require_once __DIR__ . '/../src/bootstrap.php';
+require_once __DIR__ . '/../src/Views/layout.php';
 
 AuthSession::start();
 
@@ -19,28 +19,9 @@ $pageTitle = $isRegister ? 'Register' : 'Login';
 
 $csrfToken = AuthSession::csrfToken();
 
+renderPageStart($pageTitle);
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-
-    <title><?= $pageTitle ?> - FPL Insight</title>
-
-    <link rel="stylesheet" href="/assets/css/style.css">
-    <script src="/assets/js/auth.js" defer></script>
-</head>
-<body>
-
-    <header>
-        <h1>FPL Insight</h1>
-        <a href="/">Home</a>
-    </header>
-
-    <main>
         <section class="auth-card">
 
             <h2><?= $pageTitle ?></h2>
@@ -97,7 +78,7 @@ $csrfToken = AuthSession::csrfToken();
                 <?php if ($isRegister): ?>
 
                     <small>
-                        Use at least 12 characters
+                        Use at least 12 bytes
                         (maximum 72 bytes).
                     </small>
 
@@ -134,7 +115,4 @@ $csrfToken = AuthSession::csrfToken();
             </noscript>
 
         </section>
-    </main>
-
-</body>
-</html>
+<?php renderPageEnd(); ?>

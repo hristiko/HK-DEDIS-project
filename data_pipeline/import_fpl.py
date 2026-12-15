@@ -2,10 +2,14 @@
 import argparse
 import json
 from pathlib import Path
-from getpass import getpass
 
 import requests
 import mysql.connector
+
+if __package__:
+    from .db_connection import connect_database
+else:
+    from db_connection import connect_database
 
 
 API_URL = "https://fantasy.premierleague.com/api/bootstrap-static/"
@@ -19,17 +23,6 @@ POSITIONS = {
     3: "MID",
     4: "FWD"
 }
-
-
-def connect_database():
-    return mysql.connector.connect(
-        host="127.0.0.1",
-        port=3306,
-        database="fpl_insight",
-        user="fpl_user",
-        password=getpass("MySQL password: "),
-        connection_timeout=5
-    )
 
 
 def fetch_fpl_data(use_live_api):
