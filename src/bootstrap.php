@@ -8,6 +8,9 @@ require_once __DIR__ . '/Repositories/UserRepository.php';
 require_once __DIR__ . '/Services/PlayerService.php';
 require_once __DIR__ . '/Services/AuthService.php';
 
+require_once __DIR__ . '/Repositories/SquadRepository.php';
+require_once __DIR__ . '/Services/SquadService.php';
+
 require_once __DIR__ . '/AuthSession.php';
 
 function createDatabaseConnection(): PDO

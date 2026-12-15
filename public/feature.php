@@ -5,10 +5,13 @@ requireAuthenticatedPage();
 
 $features = [
     'comparison' => 'Player Comparison',
-    'squads' => 'Squad Builder',
     'transfers' => 'Transfer Assistant'
 ];
 $view = $_GET['view'] ?? '';
+if ($view === 'squads') {
+    header('Location: /squads.php');
+    exit;
+}
 if (!is_string($view) || !isset($features[$view])) {
     http_response_code(404);
     renderPageStart('Page not found');

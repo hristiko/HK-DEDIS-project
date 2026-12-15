@@ -392,3 +392,21 @@ footer { background: white; border-top: 1px solid var(--border); padding: 18px 2
 .profile-details div { background: var(--background); padding: 16px; border-radius: 6px; }
 .profile-details dt { font-size: 13px; color: var(--text-secondary); }
 .profile-details dd { margin: 5px 0 0; font-size: 20px; font-weight: 600; overflow-wrap: anywhere; }
+
+/* Squad Builder */
+.squad-toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+.squad-toolbar label { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 180px; }
+.squad-toolbar select { padding: 10px; border: 1px solid var(--border); border-radius: 6px; font: inherit; max-width: 100%; }
+.squad-summary { margin: 16px 0 0; padding-left: 20px; font-size: 14px; }
+.squad-stats { margin: 20px 0; }
+.squad-stats > div { background: var(--background); padding: 16px; border-radius: 6px; }
+.squad-stats strong.error-message { color: var(--error); }
+.squad-positions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 20px 0; }
+.squad-position { background: var(--background); border-radius: 6px; padding: 14px; min-width: 0; }
+.squad-player { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0; border-top: 1px solid var(--border); font-size: 14px; }
+.squad-actions { display: flex; gap: 6px; }
+.squad-actions button { padding: 5px 9px; font-size: 12px; }
+.squad-picker { border: 1px solid var(--border); border-radius: 6px; padding: 16px; margin-bottom: 20px; }
+.squad-picker .filter-actions { margin-top: 12px; }
+#squad-errors:empty { display: none; }
+@media (max-width: 700px) { .squad-positions { grid-template-columns: 1fr; } }
