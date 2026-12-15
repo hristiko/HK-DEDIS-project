@@ -127,4 +127,59 @@ class PlayerRepository
         $player = $statement->fetch();
         return $player === false ? null : $player;
     }
+    // Include every completed and checked gameweek, even if no record exists.
+    public function findGameweekHistory(string $season, int $id): array
+    {
+        $statement = $this->pdo->prepare(
+            'SELECT g.gameweek_number, g.name, h.fixture_count,
+                    h.total_points, h.minutes, h.goals, h.assists,
+                    h.clean_sheets, h.bonus
+             FROM players p
+             JOIN seasons s ON s.id = p.season_id
+             JOIN gameweeks g ON g.season_id = p.season_id
+             LEFT JOIN player_gameweek_stats h ON h.player_id = p.id
+                 AND h.gameweek_id = g.id AND h.season_id = p.season_id
+             WHERE s.name = :season AND p.id = :id
+                 AND g.finished = TRUE AND g.data_checked = TRUE
+             ORDER BY g.gameweek_number'
+        );
+        $statement->execute(['season' => $season, 'id' => $id]);
+        return $statement->fetchAll();
+    }
+
+    public function findPriceHistory(string $season, int $id): array
+    {
+        $statement = $this->pdo->prepare(
+            'SELECT h.observed_on, h.price
+             FROM player_price_history h
+             JOIN players p ON p.id = h.player_id
+             JOIN seasons s ON s.id = p.season_id
+             WHERE s.name = :season AND p.id = :id
+             ORDER BY h.observed_on'
+        );
+        $statement->execute(['season' => $season, 'id' => $id]);
+        return $statement->fetchAll();
+    }
+
+    // Upcoming matches of the current club according to the stored snapshot.
+    public function findUpcomingFixtures(string $season, int $id): array
+    {
+        $statement = $this->pdo->prepare(
+            "SELECT f.fpl_id, g.gameweek_number, f.kickoff_time,
+                    CASE WHEN f.home_club_id = p.club_id THEN a.name ELSE h.name END AS opponent,
+                    CASE WHEN f.home_club_id = p.club_id THEN 'Home' ELSE 'Away' END AS venue
+             FROM players p
+             JOIN seasons s ON s.id = p.season_id
+             JOIN fixtures f ON f.season_id = p.season_id
+                 AND (f.home_club_id = p.club_id OR f.away_club_id = p.club_id)
+             JOIN clubs h ON h.id = f.home_club_id AND h.season_id = f.season_id
+             JOIN clubs a ON a.id = f.away_club_id AND a.season_id = f.season_id
+             LEFT JOIN gameweeks g ON g.id = f.gameweek_id AND g.season_id = f.season_id
+             WHERE s.name = :season AND p.id = :id AND f.finished = FALSE
+             ORDER BY (f.kickoff_time IS NULL), f.kickoff_time,
+                      (g.gameweek_number IS NULL), g.gameweek_number, f.fpl_id"
+        );
+        $statement->execute(['season' => $season, 'id' => $id]);
+        return $statement->fetchAll();
+    }
 }

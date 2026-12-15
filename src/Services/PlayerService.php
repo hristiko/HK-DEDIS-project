@@ -104,4 +104,42 @@ class PlayerService
         $player = $this->repository->findById($season, $id);
         return $player === null ? null : $this->preparePlayer($player);
     }
+    public function getHistory(string $season, array $input): ?array
+    {
+        $id = $this->positiveInteger($this->readParameter($input, 'id'), 'player ID');
+        if ($this->repository->findById($season, $id) === null) {
+            return null;
+        }
+
+        $gameweeks = $this->repository->findGameweekHistory($season, $id);
+        $runningPoints = 0;
+        foreach ($gameweeks as &$week) {
+            foreach (['gameweek_number', 'fixture_count', 'total_points', 'minutes',
+                      'goals', 'assists', 'clean_sheets', 'bonus'] as $field) {
+                // SQL SUM values may be returned as strings; preserve NULL.
+                $week[$field] = $week[$field] === null ? null : (int) $week[$field];
+            }
+            // Sum known recorded points, leaving a gap for unknown weeks.
+            if ($week['total_points'] === null) {
+                $week['cumulative_points'] = null;
+            } else {
+                $runningPoints += $week['total_points'];
+                $week['cumulative_points'] = $runningPoints;
+            }
+        }
+        unset($week);
+
+        $prices = $this->repository->findPriceHistory($season, $id);
+        foreach ($prices as &$price) {
+            $price['price'] = (int) $price['price'];
+            $price['price_millions'] = $price['price'] / 10;
+        }
+        unset($price);
+
+        return [
+            'gameweeks' => $gameweeks,
+            'prices' => $prices,
+            'fixtures' => $this->repository->findUpcomingFixtures($season, $id)
+        ];
+    }
 }

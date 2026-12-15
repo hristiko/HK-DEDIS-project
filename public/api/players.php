@@ -23,7 +23,7 @@ try {
     }
 
     $mode = $_GET['mode'] ?? 'preview';
-    if (!in_array($mode, ['preview', 'search', 'profile'], true)) {
+    if (!in_array($mode, ['preview', 'search', 'profile', 'history'], true)) {
         playerError(400, 'Invalid player API mode.');
     }
 
@@ -42,6 +42,12 @@ try {
             playerError(404, 'Player not found in the active season.');
         }
         $response['data'] = $player;
+    } elseif ($mode === 'history') {
+        $history = $service->getHistory($season, $_GET);
+        if ($history === null) {
+            playerError(404, 'Player not found in the active season.');
+        }
+        $response['data'] = $history;
     } else {
         // Keep the original response format for the dashboard.
         $players = $service->getPreview($season);

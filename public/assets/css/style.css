@@ -410,3 +410,21 @@ footer { background: white; border-top: 1px solid var(--border); padding: 18px 2
 .squad-picker .filter-actions { margin-top: 12px; }
 #squad-errors:empty { display: none; }
 @media (max-width: 700px) { .squad-positions { grid-template-columns: 1fr; } }
+
+/* Historical player profiles */
+.profile-charts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+.profile-charts > div {
+    min-width: 0;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 16px;
+}
+.chart-area { position: relative; height: 245px; }
+@media (max-width: 700px) {
+    .profile-charts { grid-template-columns: 1fr; }
+    .chart-area { height: 220px; }
+}

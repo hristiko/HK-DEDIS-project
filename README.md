@@ -37,7 +37,7 @@ The sample importer creates/updates six fictional clubs and 36 fictional players
 - Registration, login, logout and protected player preview API
 - Shared page layout, navigation and player preview dashboard
 
-Player Explorer supports name search, club and position filters, price ranges, sorting and pagination. Individual player profiles display the stored season statistics. The Squad Builder supports creating, editing, replacing players in, saving and deleting hypothetical squads. Gameweek and fixture history is now stored in MySQL. The profile interface still displays season statistics only; charts, comparison and recommendations are planned. The dashboard displays up to ten players, not the total number of players in the database.
+Player Explorer supports name search, club and position filters, price ranges, sorting and pagination. Individual player profiles display the stored season statistics. The Squad Builder supports creating, editing, replacing players in, saving and deleting hypothetical squads. Individual player profiles also show gameweek statistics, dated price observations and upcoming fixtures. Four Chart.js line charts visualize gameweek points, cumulative recorded points, minutes and price observations. Player comparison and recommendations remain planned. The dashboard displays up to ten players, not the total number of players in the database.
 
 The application uses synthetic data by default. The optional `--live` mode is reserved for authorized FPL API access and has not been verified here. Scheduled updates and faculty hosting are planned, not implemented.
 
@@ -70,3 +70,11 @@ With the Python virtual environment active, run `python data_pipeline/import_his
 The optional `python data_pipeline/import_history.py --live` mode fetches the bootstrap snapshot, fixtures and individual player histories sequentially. Only use this with appropriate authorization; it has not been run against the live API here. The configured season must match the source season. Data collection and validation finish before the database transaction starts. Automatic scheduling and persistent failure logs are not implemented.
 
 To regenerate the fictional historical dataset after changing the demo player snapshot, use `python data_pipeline/generate_demo_history.py`, then run the combined importer. The generator assumes six fictional clubs and distributes the existing season statistics across 15 fixtures per club.
+
+## Version 0.2: extended player profiles
+
+No additional schema migration or data import is needed after the historical data stage. Open a player from the Player Explorer or dashboard. The existing profile endpoint returns the basic season statistics, and `GET /api/players.php?mode=history&id=...` returns completed gameweeks, price observations and unfinished fixtures of the player's current club. Both require authentication and use the configured season.
+
+The profile loads the pinned Chart.js 4.5.1 UMD build from jsDelivr (free, MIT-licensed). An internet connection is needed for the charts; if the library cannot be loaded, the historical tables remain available. No npm installation is required. The charts leave gaps for unknown gameweek values. Cumulative recorded points sum the known values and may differ from the season total when history is incomplete. Price observations use their actual dates and do not imply that intervening prices are known. Fixtures and kick-off times reflect the stored snapshot, with times displayed in UTC.
+
+With the DEMO history imported, run `php tests/player_history.php` to verify the read-only history operations. Wilson has two recorded fixtures in GW13 (9 points and 180 minutes), no recorded fixture in GW14, and unfinished fixtures in GW16 and GW17.
