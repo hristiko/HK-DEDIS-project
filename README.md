@@ -1,6 +1,6 @@
 # FPL Insight
 
-A DEDIS course project for exploring Fantasy Premier League (FPL) statistics and managing hypothetical squads.
+Version 0.2 of a DEDIS course project for exploring Fantasy Premier League (FPL) statistics and managing hypothetical squads.
 
 ## Features
 

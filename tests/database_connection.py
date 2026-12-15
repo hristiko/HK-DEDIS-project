@@ -11,7 +11,11 @@ def main():
         cursor = connection.cursor()
         cursor.execute("SHOW TABLES")
         tables = {row[0] for row in cursor.fetchall()}
-        required = {"seasons", "clubs", "players", "users", "squads", "squad_players"}
+        required = {
+            "seasons", "clubs", "players", "users", "squads", "squad_players",
+            "gameweeks", "fixtures", "player_fixture_stats", "player_price_history",
+            "data_updates", "player_gameweek_stats"
+        }
         print("Python database connection successful.")
         for table in sorted(required):
             print(f"- {table}: {'OK' if table in tables else 'MISSING'}")
