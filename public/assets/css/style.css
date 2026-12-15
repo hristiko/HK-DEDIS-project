@@ -347,7 +347,6 @@ main { width: 100%; flex: 1; }
 .site-nav { display: flex; gap: 24px; padding: 0 40px; background: white; overflow-x: auto; border-bottom: 1px solid var(--border); }
 .site-nav a { white-space: nowrap; padding: 14px 0; border-bottom: 3px solid transparent; color: var(--text-secondary); font-size: 14px; }
 .site-nav a.active { color: var(--primary); border-bottom-color: var(--primary); }
-footer { background: white; border-top: 1px solid var(--border); padding: 18px 24px; text-align: center; color: var(--text-secondary); font-size: 13px; }
 .hero { padding: 36px; }
 .button { display: inline-block; padding: 10px 18px; border: 1px solid var(--primary); border-radius: 6px; background: var(--primary); color: white; margin-right: 8px; }
 .button.secondary { background: white; color: var(--primary); }
@@ -442,3 +441,19 @@ footer { background: white; border-top: 1px solid var(--border); padding: 18px 2
 }
 #comparison-status { margin-top: 12px; margin-bottom: 0; }
 #comparison-rows td:first-child { font-weight: 600; }
+
+/* Statistical dashboard */
+.dashboard-charts .chart-area { height: 280px; }
+.dashboard-charts > div { background: var(--surface); }
+.dashboard-charts h3 { margin-bottom: 8px; }
+.dashboard-charts details { margin-top: 12px; }
+.dashboard-charts summary { cursor: pointer; color: var(--primary); font-weight: 600; }
+.dashboard-update dd { font-size: 17px; }
+@media (max-width: 700px) {
+    .dashboard-charts .chart-area { height: 240px; }
+}
+
+.dashboard-scatter { grid-column: 1 / -1; }
+.dashboard-update + p { margin: 16px 0 0; }
+
+#dashboard-top-area { height: 330px; }

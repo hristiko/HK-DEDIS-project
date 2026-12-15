@@ -203,4 +203,50 @@ class PlayerService
             'points_per_million' => $price > 0 && $totalPoints !== null ? (float) $totalPoints / ($price / 10) : null
         ];
     }
+
+    public function getDashboard(string $season): array
+    {
+        $data = $this->repository->findDashboardStatistics($season);
+        foreach ($data['summary'] as &$value) {
+            $value = $value === null ? null : (int) $value;
+        }
+        unset($value);
+
+        foreach (['top_players', 'price_points'] as $key) {
+            $data[$key] = array_map([$this, 'preparePlayer'], $data[$key]);
+            foreach ($data[$key] as &$player) {
+                $player['id'] = (int) $player['id'];
+                $player['total_points'] = (int) $player['total_points'];
+                if (array_key_exists('minutes', $player)) {
+                    $player['minutes'] = $player['minutes'] === null ? null : (int) $player['minutes'];
+                }
+            }
+            unset($player);
+        }
+
+        // Show all positions even when a season has no recorded points for one of them.
+        $positions = array_column($data['positions'], null, 'position');
+        $data['positions'] = [];
+        foreach (['GK', 'DEF', 'MID', 'FWD'] as $position) {
+            $row = $positions[$position] ?? [];
+            $data['positions'][] = [
+                'position' => $position,
+                'player_count' => (int) ($row['player_count'] ?? 0),
+                'recorded_count' => (int) ($row['recorded_count'] ?? 0),
+                'average_points' => isset($row['average_points']) ? (float) $row['average_points'] : null
+            ];
+        }
+
+        // Keep the same non-overlapping price intervals across all seasons.
+        $bands = array_column($data['price_distribution'], 'player_count', 'price_band');
+        $data['price_distribution'] = [];
+        foreach (['Under 5', '5 to <6', '6 to <7', '7 to <8', '8 to <10', '10 and above'] as $i => $label) {
+            $data['price_distribution'][] = [
+                'range' => $label,
+                'player_count' => (int) ($bands[$i] ?? 0)
+            ];
+        }
+        return $data;
+    }
+
 }

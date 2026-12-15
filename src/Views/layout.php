@@ -73,10 +73,8 @@ function renderPageStart(string $title, string $activePage = '', array $scripts 
 
 function renderPageEnd(): void
 {
-    $config = require __DIR__ . '/../../config/app.php';
     ?>
     </main>
-    <footer>FPL Insight &middot; v<?= escapeHtml($config['version']) ?> &middot; Educational project</footer>
 </body>
 </html>
     <?php

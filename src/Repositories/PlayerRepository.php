@@ -192,4 +192,80 @@ class PlayerRepository
         $statement->execute(['season' => $season]);
         return $statement->fetchAll();
     }
+
+    public function findDashboardStatistics(string $season): array
+    {
+        $statement = $this->pdo->prepare('SELECT id FROM seasons WHERE name = :season');
+        $statement->execute(['season' => $season]);
+        $seasonId = $statement->fetchColumn();
+        $seasonId = $seasonId === false ? null : (int) $seasonId;
+
+        $players = $this->dashboardRows(
+            'SELECT COUNT(*) AS player_count FROM players WHERE season_id = :season_id',
+            $seasonId
+        )[0];
+        $clubs = $this->dashboardRows(
+            'SELECT COUNT(*) AS club_count FROM clubs WHERE season_id = :season_id',
+            $seasonId
+        )[0];
+        $gameweeks = $this->dashboardRows(
+            'SELECT COUNT(*) AS completed_gameweeks, MAX(gameweek_number) AS latest_completed_gameweek
+             FROM gameweeks WHERE season_id = :season_id AND finished = TRUE AND data_checked = TRUE',
+            $seasonId
+        )[0];
+        $history = $this->dashboardRows(
+            'SELECT MAX(gameweek_number) AS latest_statistics_gameweek
+             FROM player_gameweek_stats WHERE season_id = :season_id
+             AND (total_points IS NOT NULL OR minutes IS NOT NULL OR goals IS NOT NULL
+                  OR assists IS NOT NULL OR clean_sheets IS NOT NULL OR bonus IS NOT NULL)',
+            $seasonId
+        )[0];
+        $updates = $this->dashboardRows(
+            'SELECT last_success_at, source FROM data_updates WHERE season_id = :season_id',
+            $seasonId
+        );
+        $leaders = $this->dashboardRows(
+            'SELECT p.id, p.web_name, c.name AS club, p.position, p.price, p.total_points, p.minutes
+             FROM players p JOIN clubs c ON c.id = p.club_id AND c.season_id = p.season_id
+             WHERE p.season_id = :season_id AND p.total_points IS NOT NULL
+             ORDER BY p.total_points DESC, p.id ASC LIMIT 10',
+            $seasonId
+        );
+        $positions = $this->dashboardRows(
+            'SELECT position, COUNT(*) AS player_count, COUNT(total_points) AS recorded_count,
+                    AVG(total_points) AS average_points
+             FROM players WHERE season_id = :season_id GROUP BY position',
+            $seasonId
+        );
+        $prices = $this->dashboardRows(
+            'SELECT CASE WHEN price < 50 THEN 0 WHEN price < 60 THEN 1
+                         WHEN price < 70 THEN 2 WHEN price < 80 THEN 3
+                         WHEN price < 100 THEN 4 ELSE 5 END AS price_band,
+                    COUNT(*) AS player_count
+             FROM players WHERE season_id = :season_id GROUP BY price_band ORDER BY price_band',
+            $seasonId
+        );
+        $scatter = $this->dashboardRows(
+            'SELECT id, web_name, price, total_points FROM players
+             WHERE season_id = :season_id AND total_points IS NOT NULL ORDER BY price, id',
+            $seasonId
+        );
+
+        return [
+            'summary' => array_merge($players, $clubs, $gameweeks, $history),
+            'update' => $updates[0] ?? null,
+            'top_players' => $leaders,
+            'positions' => $positions,
+            'price_distribution' => $prices,
+            'price_points' => $scatter
+        ];
+    }
+
+    private function dashboardRows(string $sql, ?int $seasonId): array
+    {
+        $statement = $this->pdo->prepare($sql);
+        $statement->execute(['season_id' => $seasonId]);
+        return $statement->fetchAll();
+    }
+
 }

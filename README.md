@@ -8,6 +8,7 @@ A DEDIS course project for exploring Fantasy Premier League (FPL) statistics and
 - Player search, filtering, sorting and pagination
 - Player profiles with gameweek statistics, price history, charts and upcoming fixtures
 - Two-player comparison with performance metrics and charts
+- Statistical dashboard and latest successful data update
 - Squad creation and management with budget, position and club restrictions
 
 ## Technologies
