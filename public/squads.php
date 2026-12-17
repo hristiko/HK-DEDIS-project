@@ -27,7 +27,9 @@ renderPageStart('Squad Builder', 'squads', ['/assets/js/squads.js']);
         <?php if ($config['active_season'] === 'DEMO'): ?>
             <p class="muted">Synthetic example: Manager ID 1001, gameweek 15.</p>
         <?php elseif (!$config['allow_live_squad_import']): ?>
-            <p class="muted">Live import is disabled pending authorization.</p>
+            <p class="muted">Live import requires authorized API access. Enable it in the server environment after obtaining permission.</p>
+        <?php else: ?>
+            <p class="muted">Use the numeric entry ID from your FPL team history or points page. The imported squad reflects the latest published gameweek, not unpublished transfers.</p>
         <?php endif; ?>
         <form id="import-form" class="filter-actions">
             <label>Manager ID <input id="manager-id" type="number" min="1" max="4294967295" step="1" required></label>

@@ -24,16 +24,28 @@ def load_demo():
     return bootstrap, history
 
 
-def load_live():
+def load_live(expected_season):
     # Only use when authorized to retrieve and store FPL data.
     # Requests are sequential; any failure stops the import before writing to MySQL.
     with requests.Session() as session:
         def get_json(endpoint):
-            response = session.get(API_BASE + endpoint, timeout=30)
-            response.raise_for_status()
-            return response.json()
+            try:
+                response = session.get(API_BASE + endpoint, timeout=30,
+                                       headers={'Accept': 'application/json'})
+                response.raise_for_status()
+                return response.json()
+            except (requests.RequestException, ValueError) as error:
+                raise ValueError(f'FPL request failed for {endpoint}: {error}') from error
 
         bootstrap = get_json('bootstrap-static/')
+        # Check the season before requesting every player's history.
+        first = min(bootstrap['events'], key=lambda event: event['id'])
+        deadline = utc_datetime(first.get('deadline_time'))
+        if not deadline or deadline[:4] != expected_season.split('/')[0]:
+            raise ValueError('API season does not match the configured season.')
+        if len(bootstrap['teams']) != 20 or len(bootstrap['events']) != 38 or not bootstrap['elements']:
+            raise ValueError('The FPL season snapshot is incomplete.')
+        print(f"Retrieved {len(bootstrap['elements'])} players, {len(bootstrap['teams'])} clubs and {len(bootstrap['events'])} gameweeks.", flush=True)
         observed_on = datetime.now(timezone.utc).date().isoformat()
         fixtures = get_json('fixtures/')
         history = []
@@ -45,8 +57,8 @@ def load_live():
                 if row['element'] != player['id']:
                     raise ValueError('Player history contains an unexpected player ID.')
                 history.append(row)
-            if i % 50 == 0:
-                print(f'Retrieved history for {i}/{len(players)} players.')
+            if i % 50 == 0 or i == len(players):
+                print(f'Retrieved history for {i}/{len(players)} players.', flush=True)
 
     return bootstrap, {
         'events': bootstrap['events'],

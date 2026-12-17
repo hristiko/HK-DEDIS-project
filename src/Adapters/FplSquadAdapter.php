@@ -68,9 +68,14 @@ class FplSquadAdapter implements SquadImportAdapter
         try {
             $body = curl_exec($curl);
             $status = curl_getinfo($curl, CURLINFO_HTTP_CODE);
-            if ($body === false) throw new RuntimeException('FPL connection failed.');
+            if ($body === false) {
+                error_log('FPL cURL: ' . curl_error($curl));
+                throw new RuntimeException('Could not connect to FPL. Check the server internet connection and PHP cURL configuration.');
+            }
             if ($status === 404) return null;
-            if ($status !== 200 || strlen($body) > 1000000) throw new RuntimeException('FPL request failed.');
+            if ($status === 429) throw new RuntimeException('FPL is rate limiting requests. Try again later.');
+            if ($status === 401 || $status === 403) throw new RuntimeException('FPL refused access to the requested data.');
+            if ($status !== 200 || strlen($body) > 1000000) throw new RuntimeException('FPL returned an unexpected response (HTTP ' . $status . ').');
             try {
                 $data = json_decode($body, true, 512, JSON_THROW_ON_ERROR);
             } catch (JsonException $exception) {

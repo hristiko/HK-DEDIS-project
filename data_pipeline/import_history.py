@@ -1,6 +1,7 @@
 """Import the player snapshot and historical data in one MySQL transaction."""
 import argparse
 import logging
+import os
 
 import mysql.connector
 import requests
@@ -71,20 +72,24 @@ def import_prices(cursor, records, players):
 
 def main():
     parser = argparse.ArgumentParser(description='Import current snapshot and history.')
-    parser.add_argument('--live', action='store_true',
-                        help='Retrieve external data only when authorized.')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--live', action='store_true', help='Import the real FPL season (default).')
+    mode.add_argument('--demo', action='store_true', help='Import the separate synthetic development season.')
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format='%(levelname)s: %(message)s')
-    season = CURRENT_SEASON if args.live else 'DEMO'
-    source = 'FPL' if args.live else 'DEMO'
+    live = not args.demo
+    if live and os.getenv('FPL_LIVE_AUTHORIZED') != '1':
+        parser.error('Real FPL retrieval requires authorization. Set FPL_LIVE_AUTHORIZED=1 only after obtaining permission, or use --demo.')
+    season = CURRENT_SEASON if live else 'DEMO'
+    source = 'FPL' if live else 'DEMO'
     connection = None
     cursor = None
     try:
         print(f'Preparing {source} data for season {season}...')
-        bootstrap, data = load_live() if args.live else load_demo()
+        bootstrap, data = load_live(CURRENT_SEASON) if live else load_demo()
         validate_data(bootstrap)
         gameweeks, fixtures, records, prices = validate_history(bootstrap, data)
-        if args.live:
+        if live:
             # Avoid inserting a different season under the configured season name.
             first = min(gameweeks, key=lambda g: g['number'])
             if not first['deadline'] or first['deadline'][:4] != season.split('/')[0]:

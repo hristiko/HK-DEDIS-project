@@ -74,7 +74,7 @@ function renderDashboard(data, season) {
     dashboardText('dashboard-latest', dashboardGameweek(summary.latest_statistics_gameweek));
     dashboardText('dashboard-checked', dashboardGameweek(summary.latest_completed_gameweek));
     dashboardText('dashboard-update', data.update?.last_success_at ?? 'No successful import recorded');
-    dashboardText('dashboard-source', data.update?.source === 'DEMO' ? 'Synthetic demo data' : data.update?.source ?? 'Unavailable');
+    dashboardText('dashboard-source', data.update?.source === 'DEMO' ? 'Synthetic demo data' : data.update?.source === 'FPL' ? 'FPL API' : data.update?.source ?? 'Unavailable');
     const top = data.top_players;
     dashboardText('dashboard-leader', top.length ? `${top[0].web_name} (${top[0].total_points})` : 'Unavailable');
     dashboardRows('dashboard-rows', top.map(p => [dashboardPlayerLink(p), p.club, p.position,
@@ -85,7 +85,7 @@ function renderDashboard(data, season) {
     dashboardRows('dashboard-scatter-rows', data.price_points.map(p => [dashboardPlayerLink(p),
         dashboardPrice(p.price_millions), p.total_points]), 3, 'No recorded season points.');
     document.getElementById('dashboard').hidden = false;
-    dashboardText('dashboard-status', summary.player_count ? '' : 'No players are stored for the active season.');
+    dashboardText('dashboard-status', summary.player_count ? '' : 'No players are stored for the active season. Complete the data import first.');
 
     const chartStatus = document.getElementById('dashboard-chart-status');
     if (typeof Chart === 'undefined') {

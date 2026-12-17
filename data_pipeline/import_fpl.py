@@ -1,6 +1,7 @@
 
 import argparse
 import json
+import os
 from pathlib import Path
 
 import requests
@@ -264,6 +265,8 @@ def main():
     )
 
     args = parser.parse_args()
+    if args.live and os.getenv('FPL_LIVE_AUTHORIZED') != '1':
+        parser.error('Live FPL retrieval requires authorization. Use import_history.py for a complete season import.')
 
     season_name = CURRENT_SEASON if args.live else "DEMO"
 

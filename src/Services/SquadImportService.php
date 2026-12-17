@@ -28,7 +28,11 @@ class SquadImportService
     {
         $seasonId = $this->repository->findSeasonId($season);
         if ($seasonId === null) throw new InvalidArgumentException('No active-season data available.');
-        $data = $this->adapter->retrieve($managerId);
+        try {
+            $data = $this->adapter->retrieve($managerId);
+        } catch (RuntimeException $exception) {
+            throw new InvalidArgumentException($exception->getMessage(), 0, $exception);
+        }
         $data['player_ids'] = self::mapPlayers($data['external_ids'], $this->repository->findExternalIds($seasonId));
         unset($data['external_ids']);
         return $data;
