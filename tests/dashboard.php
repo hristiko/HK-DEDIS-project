@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
-require_once __DIR__ . '/../src/bootstrap.php';
+
+use App\Services\PlayerService;
+require_once __DIR__ . '/bootstrap.php';
 
 function check(bool $ok, string $message): void
 {
@@ -11,7 +13,7 @@ function check(bool $ok, string $message): void
 }
 
 try {
-    $service = new PlayerService(new PlayerRepository(createDatabaseConnection()));
+    $service = new PlayerService(table('Players'));
     $data = $service->getDashboard('DEMO');
     $summary = $data['summary'];
     check($summary['player_count'] === 36 && $summary['club_count'] === 6, 'Full season player and club counts');

@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
-require_once __DIR__ . '/../src/bootstrap.php';
+
+use App\Services\PlayerService;
+require_once __DIR__ . '/bootstrap.php';
 
 // Read-only checks against the imported FPL season, not fixed demo counts.
 function check(bool $condition, string $message): void
@@ -10,11 +12,11 @@ function check(bool $condition, string $message): void
 }
 
 try {
-    $config = require __DIR__ . '/../config/app.php';
+    $config = require __DIR__ . '/../config/fpl.php';
     $season = $config['live_season'];
     $pdo = createDatabaseConnection();
-    $repository = new SquadRepository($pdo);
-    $service = new PlayerService(new PlayerRepository($pdo));
+    $repository = table('Squads');
+    $service = new PlayerService(table('Players'));
     $seasonId = $repository->findSeasonId($season);
     check($seasonId !== null, "Real season $season exists");
     $dashboard = $service->getDashboard($season);

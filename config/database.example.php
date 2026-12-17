@@ -1,10 +1,9 @@
 <?php
-
 return [
-    'host' => 'YOUR_DATABASE_HOST',
+    'host' => '127.0.0.1',
     'port' => 3306,
-    'database' => 'YOUR_DATABASE_NAME',
-    'username' => 'YOUR_DATABASE_USERNAME',
+    'database' => 'fpl_insight',
+    'username' => 'fpl_user',
     'password' => 'YOUR_DATABASE_PASSWORD',
     'charset' => 'utf8mb4'
 ];

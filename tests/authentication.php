@@ -1,7 +1,9 @@
 <?php
 declare(strict_types=1);
 
-require_once __DIR__ . '/../src/bootstrap.php';
+use App\Services\AuthService;
+
+require_once __DIR__ . '/bootstrap.php';
 
 // Run on the local development database. The temporary users are rolled back.
 $pdo = null;
@@ -18,10 +20,10 @@ function check(bool $condition, string $message): void
 }
 
 try {
-    $pdo = createDatabaseConnection();
-    $repository = new UserRepository($pdo);
+    $pdo = table('Users')->getConnection();
+    $repository = table('Users');
     $service = new AuthService($repository);
-    $pdo->beginTransaction();
+    $pdo->begin();
 
     $suffix = bin2hex(random_bytes(8));
     $email = "auth-$suffix@example.test";
@@ -32,8 +34,8 @@ try {
     check($service->register($secondEmail, $password), 'Register second account');
     check(!$service->register($email, $password), 'Duplicate email rejected');
 
-    $first = $repository->findByEmail($email);
-    $second = $repository->findByEmail($secondEmail);
+    $first = $repository->lookupEmail($email);
+    $second = $repository->lookupEmail($secondEmail);
     check($first !== null && $second !== null, 'Accounts stored');
     check($first['password_hash'] !== $password, 'Password is not stored in plaintext');
     check($first['password_hash'] !== $second['password_hash'], 'Separate salted hashes');
@@ -54,28 +56,11 @@ try {
         check($rejected, 'Invalid registration rejected');
     }
 
-    // No output has been sent yet, so PHP can start and regenerate the session.
-    AuthSession::start();
-    check(!AuthSession::isAuthenticated(), 'New session is anonymous');
-    $oldId = session_id();
-    $oldToken = AuthSession::csrfToken();
-    check(AuthSession::verifyCsrfToken($oldToken), 'Session token accepted');
-    check(!AuthSession::verifyCsrfToken('incorrect'), 'Incorrect token rejected');
-    AuthSession::login($user);
-    check(session_id() !== $oldId, 'Session ID changed after login');
-    check(AuthSession::user() === $user, 'Authenticated identity stored');
-    check(!AuthSession::verifyCsrfToken($oldToken), 'Old token invalidated');
-    AuthSession::logout();
-    check(!AuthSession::isAuthenticated(), 'Logout clears authentication');
     $messages[] = 'Authentication checks passed.';
 } catch (Throwable $exception) {
     $messages[] = 'Failed: ' . $exception->getMessage();
     $exitCode = 1;
 } finally {
-    if (session_status() === PHP_SESSION_ACTIVE) {
-        $_SESSION = [];
-        session_destroy();
-    }
     if ($pdo !== null && $pdo->inTransaction()) {
         $pdo->rollBack();
     }

@@ -1,5 +1,8 @@
 <?php
 declare(strict_types=1);
+namespace App\Strategies;
+
+
 
 class RecentFormStrategy implements TransferStrategy
 {
@@ -9,3 +12,4 @@ class RecentFormStrategy implements TransferStrategy
         return $player['recent_average_points'] === null ? null : (float) $player['recent_average_points'];
     }
 }
+

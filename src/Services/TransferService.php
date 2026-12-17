@@ -1,12 +1,20 @@
 <?php
 declare(strict_types=1);
+namespace App\Services;
 
+use App\Strategies\PlayingTimeStrategy;
+use App\Strategies\TransferStrategy;
+use App\Strategies\SeasonPointsStrategy;
+use App\Strategies\RecentFormStrategy;
+use App\Model\Table\PlayersTable;
+use App\Model\Table\SquadsTable;
+use InvalidArgumentException;
 class TransferService
 {
-    private SquadRepository $squads;
-    private PlayerRepository $players;
+    private SquadsTable $squads;
+    private PlayersTable $players;
 
-    public function __construct(SquadRepository $squads, PlayerRepository $players)
+    public function __construct(SquadsTable $squads, PlayersTable $players)
     {
         $this->squads = $squads;
         $this->players = $players;
@@ -52,7 +60,7 @@ class TransferService
     {
         $seasonId = $this->squads->findSeasonId($season);
         if ($seasonId === null) return null;
-        $owned = array_column($this->squads->findAll($userId, $seasonId), null, 'id');
+        $owned = array_column($this->squads->forOwner($userId, $seasonId), null, 'id');
         if (!isset($owned[$squadId])) return null;
         $squad = $owned[$squadId];
         $ids = $this->squads->findPlayerIds($squadId);
@@ -75,3 +83,4 @@ class TransferService
         return ['eligible_count' => count($candidates), 'recommendations' => $recommendations];
     }
 }
+

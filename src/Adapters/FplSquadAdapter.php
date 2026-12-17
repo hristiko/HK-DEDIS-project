@@ -1,6 +1,11 @@
 <?php
 declare(strict_types=1);
+namespace App\Adapters;
 
+
+use InvalidArgumentException;
+use RuntimeException;
+use JsonException;
 class FplSquadAdapter implements SquadImportAdapter
 {
     private bool $demo;
@@ -88,3 +93,4 @@ class FplSquadAdapter implements SquadImportAdapter
         }
     }
 }
+

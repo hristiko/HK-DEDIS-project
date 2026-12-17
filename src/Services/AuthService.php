@@ -1,10 +1,15 @@
-<?php declare(strict_types=1);
+<?php
+declare(strict_types=1);
+namespace App\Services;
 
+use App\Model\Table\UsersTable;
+use InvalidArgumentException;
+use RuntimeException;
 class AuthService
 {
-    private UserRepository $repository;
+    private UsersTable $repository;
 
-    public function __construct(UserRepository $repository)
+    public function __construct(UsersTable $repository)
     {
         $this->repository = $repository;
     }
@@ -45,7 +50,7 @@ class AuthService
             );
         }
 
-        return $this->repository->create(
+        return $this->repository->createAccount(
             $email,
             $passwordHash
         );
@@ -65,7 +70,7 @@ class AuthService
             return null;
         }
 
-        $user = $this->repository->findByEmail($email);
+        $user = $this->repository->lookupEmail($email);
 
         if ($user === null) {
             return null;

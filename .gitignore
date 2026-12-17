@@ -17,3 +17,10 @@ __pycache__/
 Thumbs.db
 config/database.python.local.json
 FPL-Insight-*.zip
+
+/vendor/
+/logs/
+/tmp/
+config/security.key
+/config/app_local.php
+/composer.phar

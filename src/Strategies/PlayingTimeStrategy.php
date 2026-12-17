@@ -1,5 +1,8 @@
 <?php
 declare(strict_types=1);
+namespace App\Strategies;
+
+
 
 class PlayingTimeStrategy implements TransferStrategy
 {
@@ -9,3 +12,4 @@ class PlayingTimeStrategy implements TransferStrategy
         return $player['recent_total_minutes'] === null ? null : (float) $player['recent_total_minutes'];
     }
 }
+

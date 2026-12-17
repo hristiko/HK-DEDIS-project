@@ -1,11 +1,14 @@
 <?php
 declare(strict_types=1);
+namespace App\Services;
 
+use App\Model\Table\PlayersTable;
+use InvalidArgumentException;
 class PlayerService
 {
-    private PlayerRepository $repository;
+    private PlayersTable $repository;
 
-    public function __construct(PlayerRepository $repository)
+    public function __construct(PlayersTable $repository)
     {
         $this->repository = $repository;
     }
@@ -101,13 +104,13 @@ class PlayerService
     public function getProfile(string $season, array $input): ?array
     {
         $id = $this->positiveInteger($this->readParameter($input, 'id'), 'player ID');
-        $player = $this->repository->findById($season, $id);
+        $player = $this->repository->profileById($season, $id);
         return $player === null ? null : $this->preparePlayer($player);
     }
     public function getHistory(string $season, array $input): ?array
     {
         $id = $this->positiveInteger($this->readParameter($input, 'id'), 'player ID');
-        if ($this->repository->findById($season, $id) === null) {
+        if ($this->repository->profileById($season, $id) === null) {
             return null;
         }
 
@@ -157,7 +160,7 @@ class PlayerService
 
         $players = [];
         foreach ([$firstId, $secondId] as $id) {
-            $player = $this->repository->findById($season, $id);
+            $player = $this->repository->profileById($season, $id);
             if ($player === null) {
                 return null;
             }
@@ -266,3 +269,4 @@ class PlayerService
     }
 
 }
+

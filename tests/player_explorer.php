@@ -1,7 +1,9 @@
 <?php
 declare(strict_types=1);
 
-require_once __DIR__ . '/../src/bootstrap.php';
+use App\Services\PlayerService;
+
+require_once __DIR__ . '/bootstrap.php';
 
 function check(bool $condition, string $message): void
 {
@@ -14,7 +16,7 @@ function check(bool $condition, string $message): void
 try {
     // These checks use the 36-player DEMO dataset from Stage A.
     // No records are inserted, updated or deleted by this test.
-    $service = new PlayerService(new PlayerRepository(createDatabaseConnection()));
+    $service = new PlayerService(table('Players'));
     $season = 'DEMO';
     $first = $service->getSearch($season, []);
     check($first['total'] === 36, '36 demo players available');

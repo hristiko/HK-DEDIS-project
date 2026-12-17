@@ -1,7 +1,9 @@
 <?php
 declare(strict_types=1);
 
-require_once __DIR__ . '/../src/bootstrap.php';
+use App\Services\PlayerService;
+
+require_once __DIR__ . '/bootstrap.php';
 
 function check(bool $ok, string $message): void
 {
@@ -12,7 +14,7 @@ function check(bool $ok, string $message): void
 }
 
 try {
-    $repository = new PlayerRepository(createDatabaseConnection());
+    $repository = table('Players');
     $service = new PlayerService($repository);
     $result = $service->getSearch('DEMO', ['name' => 'James Wilson']);
     check($result['total'] === 1, 'Wilson exists in the demo season');

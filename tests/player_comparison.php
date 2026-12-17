@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
-require_once __DIR__ . '/../src/bootstrap.php';
+
+use App\Services\PlayerService;
+require_once __DIR__ . '/bootstrap.php';
 
 function check(bool $ok, string $message): void
 {
@@ -37,7 +39,7 @@ try {
         exit;
     }
 
-    $service = new PlayerService(new PlayerRepository(createDatabaseConnection()));
+    $service = new PlayerService(table('Players'));
     $options = $service->getComparisonOptions('DEMO');
     check(count($options) === 36, 'All 36 demo players selectable');
     check($service->getComparisonOptions('NO_SUCH_SEASON') === [], 'Selector respects season');

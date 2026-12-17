@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
-require_once __DIR__ . '/../src/bootstrap.php';
+
+use App\Services\SquadService;
+require_once __DIR__ . '/bootstrap.php';
 
 function check(bool $condition, string $message): void
 {
@@ -23,7 +25,7 @@ $testUsers = [];
 $exitCode = 0;
 try {
     $pdo = createDatabaseConnection();
-    $repository = new SquadRepository($pdo);
+    $repository = table('Squads');
     $service = new SquadService($repository);
     $seasonId = $repository->findSeasonId('DEMO');
     check($seasonId !== null, 'DEMO season exists');
@@ -81,8 +83,8 @@ try {
     // Force a foreign-key error inside the repository to check transaction rollback.
     $rolledBack = false;
     try {
-        $repository->save($owner, $seasonId, $id, 'Should roll back', 1000, [4294967295]);
-    } catch (PDOException $exception) {
+        $repository->storeSquad($owner, $seasonId, $id, 'Should roll back', 1000, [4294967295]);
+    } catch (\Cake\Database\Exception\QueryException $exception) {
         $rolledBack = true;
     }
     check($rolledBack && $repository->findPlayerIds($id) === $before, 'Database failure rolls back membership changes');

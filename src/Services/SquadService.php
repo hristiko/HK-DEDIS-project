@@ -1,15 +1,18 @@
 <?php
 declare(strict_types=1);
+namespace App\Services;
 
+use App\Model\Table\SquadsTable;
+use InvalidArgumentException;
 class SquadService
 {
     public const POSITION_LIMITS = ['GK' => 2, 'DEF' => 5, 'MID' => 5, 'FWD' => 3];
     public const CLUB_LIMIT = 3;
     public const DEFAULT_BUDGET = 1000;
 
-    private SquadRepository $repository;
+    private SquadsTable $repository;
 
-    public function __construct(SquadRepository $repository)
+    public function __construct(SquadsTable $repository)
     {
         $this->repository = $repository;
     }
@@ -76,7 +79,7 @@ class SquadService
     {
         $seasonId = $this->seasonId($season);
         $players = $this->repository->findPlayers($seasonId);
-        $squads = $this->repository->findAll($userId, $seasonId);
+        $squads = $this->repository->forOwner($userId, $seasonId);
         foreach ($squads as &$squad) {
             $squad['id'] = (int) $squad['id'];
             $squad['budget'] = (int) $squad['budget'];
@@ -125,12 +128,13 @@ class SquadService
         if ($result['errors'] !== []) {
             throw new InvalidArgumentException(implode(' ', $result['errors']));
         }
-        return $this->repository->save($userId, $seasonId, $id, trim($name), $budget, $ids, $origin);
+        return $this->repository->storeSquad($userId, $seasonId, $id, trim($name), $budget, $ids, $origin);
     }
 
     public function delete(int $userId, string $season, array $input): bool
     {
-        return $this->repository->delete($userId, $this->seasonId($season),
+        return $this->repository->removeSquad($userId, $this->seasonId($season),
             $this->positiveId($input['id'] ?? null));
     }
 }
+

@@ -1,12 +1,17 @@
 <?php
 declare(strict_types=1);
+namespace App\Services;
 
+use App\Adapters\SquadImportAdapter;
+use App\Model\Table\SquadsTable;
+use InvalidArgumentException;
+use RuntimeException;
 class SquadImportService
 {
-    private SquadRepository $repository;
+    private SquadsTable $repository;
     private SquadImportAdapter $adapter;
 
-    public function __construct(SquadRepository $repository, SquadImportAdapter $adapter)
+    public function __construct(SquadsTable $repository, SquadImportAdapter $adapter)
     {
         $this->repository = $repository;
         $this->adapter = $adapter;
@@ -38,3 +43,4 @@ class SquadImportService
         return $data;
     }
 }
+

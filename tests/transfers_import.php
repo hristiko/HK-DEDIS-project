@@ -1,6 +1,15 @@
 <?php
 declare(strict_types=1);
-require_once __DIR__ . '/../src/bootstrap.php';
+
+use App\Services\PlayerService;
+use App\Services\TransferService;
+use App\Services\SquadImportService;
+use App\Services\SquadService;
+use App\Strategies\PlayingTimeStrategy;
+use App\Strategies\SeasonPointsStrategy;
+use App\Strategies\RecentFormStrategy;
+use App\Adapters\FplSquadAdapter;
+require_once __DIR__ . '/bootstrap.php';
 function check(bool $condition, string $message): void {
     if (!$condition) throw new RuntimeException($message);
     echo "OK: $message\n";
@@ -54,7 +63,7 @@ try {
     check(reject(fn()=>FplSquadAdapter::adapt($payload,1001,15,'DEMO')),'Duplicate external picks rejected');
     if (in_array('--logic-only',$argv,true)) { echo "Version 0.3 logic checks passed.\n"; exit; }
     $pdo=createDatabaseConnection();
-    $repo=new SquadRepository($pdo);
+    $repo=table('Squads');
     $service=new SquadService($repo);
     $preview=(new SquadImportService($repo,$adapter))->preview('DEMO',1001);
     $insert=$pdo->prepare('INSERT INTO users (email,password_hash) VALUES (?,?)');
@@ -63,7 +72,7 @@ try {
     check($id!==null,'Imported squad saved atomically');
     $saved=$service->getEditor($users[0],'DEMO')['squads'][0];
     check((int)$saved['manager_id']===1001 && (int)$saved['gameweek_number']===15 && $saved['validation']['complete'],'Provenance and full squad stored');
-    $transfer=new TransferService($repo,new PlayerRepository($pdo));
+    $transfer=new TransferService($repo,table('Players'));
     $result=$transfer->recommend($users[0],'DEMO',$id,$preview['player_ids'][0]);
     check($result['eligible_count']>0 && $result['recommendations']['season_points']!==null,'Recommendations retrieved');
     check($transfer->recommend($users[1],'DEMO',$id,$preview['player_ids'][0])===null,'Other user cannot retrieve recommendations');
@@ -73,7 +82,7 @@ try {
     check($service->delete($users[0],'DEMO',['id'=>$id]),'Delete imported copy');
     $stmt=$pdo->prepare('SELECT COUNT(*) FROM squad_imports WHERE squad_id=?'); $stmt->execute([$id]);
     check((int)$stmt->fetchColumn()===0,'Provenance deleted with squad');
-    echo "Version 0.3 transfer and import checks passed.\n";
+    echo "Transfer and import checks passed.\n";
 } catch (Throwable $e) { fwrite(STDERR,$e->getMessage().PHP_EOL); $status=1; }
 finally { if ($pdo && $users) { $stmt=$pdo->prepare('DELETE FROM users WHERE id=?'); foreach ($users as $user) $stmt->execute([$user]); } }
 exit($status);

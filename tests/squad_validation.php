@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
-require_once __DIR__ . '/../src/bootstrap.php';
+
+use App\Services\SquadService;
+require_once __DIR__ . '/bootstrap.php';
 
 function check(bool $condition, string $message): void
 {

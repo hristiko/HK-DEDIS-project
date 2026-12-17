@@ -1,12 +1,11 @@
 <?php declare(strict_types=1);
 
-require_once __DIR__ . '/../src/Database.php';
+
+
+require_once __DIR__ . '/bootstrap.php';
 
 try {
-    $config = require __DIR__ . '/../config/local.php';
-
-    $database = new Database($config);
-    $pdo = $database->getConnection();
+    $pdo = createDatabaseConnection();
 
     $statement = $pdo->query('SELECT 1 AS connection_test');
     $result = $statement->fetch();

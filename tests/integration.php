@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
-require_once __DIR__ . '/../src/bootstrap.php';
+
+use App\Services\PlayerService;
+require_once __DIR__ . '/bootstrap.php';
 
 // Read-only consistency checks against the unchanged DEMO dataset.
 function check(bool $condition, string $message): void
@@ -11,12 +13,11 @@ function check(bool $condition, string $message): void
 }
 
 try {
-    $config = require __DIR__ . '/../config/app.php';
-    check($config['version'] === '0.3.1', 'Unexpected application version');
+    $config = require __DIR__ . '/../config/fpl.php';
     $season = 'DEMO';
     $pdo = createDatabaseConnection();
-    $players = new PlayerService(new PlayerRepository($pdo));
-    $squads = new SquadRepository($pdo);
+    $players = new PlayerService(table('Players'));
+    $squads = table('Squads');
     $seasonId = $squads->findSeasonId($season);
     check($seasonId !== null, 'DEMO season not found');
 
@@ -66,7 +67,7 @@ try {
             "Player $id comparison metrics differ from profile records");
     }
     echo "OK: Comparison metrics and profile history use the same gameweeks.\n";
-    echo "Version 0.3.1 integration checks passed.\n";
+    echo "Integration checks passed.\n";
 } catch (Throwable $error) {
     fwrite(STDERR, 'Integration check failed: ' . $error->getMessage() . PHP_EOL);
     exit(1);
