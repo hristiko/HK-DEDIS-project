@@ -56,18 +56,16 @@ class TransferService
         return $best === null ? null : array_merge($best, ['score' => $bestScore]);
     }
 
-    public function recommend(int $userId, string $season, int $squadId, int $outgoing): ?array
+    public function recommend(int $userId, int $squadId, int $outgoing): ?array
     {
-        $seasonId = $this->squads->findSeasonId($season);
-        if ($seasonId === null) return null;
-        $owned = array_column($this->squads->forOwner($userId, $seasonId), null, 'id');
+        $owned = array_column($this->squads->forOwner($userId), null, 'id');
         if (!isset($owned[$squadId])) return null;
         $squad = $owned[$squadId];
         $ids = $this->squads->findPlayerIds($squadId);
-        $catalog = $this->squads->findPlayers($seasonId);
+        $catalog = $this->squads->findPlayers();
         $candidates = self::eligible($ids, $outgoing, $catalog, (int) $squad['budget']);
         // One bulk query for the recent history of all eligible players.
-        $history = $this->players->findRecentTransferData($seasonId, array_column($candidates, 'id'), $season === 'DEMO');
+        $history = $this->players->findRecentTransferData(array_column($candidates, 'id'));
         foreach ($candidates as &$player) {
             $stats = $history[(int) $player['id']] ?? ['total_points' => null, 'weeks' => []];
             $player['total_points'] = $stats['total_points'];

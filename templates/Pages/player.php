@@ -1,7 +1,4 @@
 <p><a href="/players">&larr; Back to Player Explorer</a></p>
-<?php if ($config['active_season'] === 'DEMO'): ?>
-    <p class="notice">Development mode: synthetic demonstration data, snapshot dated 21 November 2026.</p>
-<?php endif; ?>
 <h1 id="profile-name">Player profile</h1>
 <p id="profile-status" role="status" class="muted">Loading player information...</p>
 <div id="player-profile" hidden>
@@ -12,7 +9,7 @@
             <div><dt>Club</dt><dd id="profile-club"></dd></div>
             <div><dt>Position</dt><dd id="profile-position"></dd></div>
             <div><dt>Latest stored price</dt><dd id="profile-price"></dd></div>
-            <div><dt>Season</dt><dd id="profile-season"></dd></div>
+            <div><dt>Season</dt><dd id="profile-season">2026/27</dd></div>
         </dl>
     </section>
     <section>
@@ -41,7 +38,7 @@
         </section>
         <section>
             <h2>Gameweek history</h2>
-            <p class="muted">Multiple recorded fixtures in a gameweek are combined. A dash means no recorded value. Confirmed blanks are labelled for the fixed demo roster; other missing records do not establish zero points.</p>
+            <p class="muted">Multiple recorded fixtures in a gameweek are combined. A dash means no recorded value. Missing records do not establish zero points.</p>
             <p id="gameweek-empty" class="muted" hidden>No completed gameweeks available.</p>
             <div class="table-wrapper" id="gameweek-table" hidden>
                 <table class="data-table">

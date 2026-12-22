@@ -1,22 +1,5 @@
-
-import argparse
-import json
-import os
-from pathlib import Path
-
-import requests
-import mysql.connector
-
-if __package__:
-    from .db_connection import connect_database
-else:
-    from db_connection import connect_database
-
-
-API_URL = "https://fantasy.premierleague.com/api/bootstrap-static/"
 CURRENT_SEASON = "2026/27"
 
-SAMPLE_FILE = Path(__file__).parent / "sample_bootstrap.json"
 
 POSITIONS = {
     1: "GK",
@@ -24,21 +7,6 @@ POSITIONS = {
     3: "MID",
     4: "FWD"
 }
-
-
-def fetch_fpl_data(use_live_api):
-    if use_live_api:
-        print("Retrieving data from the FPL API...")
-
-        response = requests.get(API_URL, timeout=30)
-        response.raise_for_status()
-
-        return response.json()
-
-    print("Reading synthetic sample data...")
-
-    with SAMPLE_FILE.open("r", encoding="utf-8") as file:
-        return json.load(file)
 
 
 def validate_data(data):
@@ -113,38 +81,14 @@ def validate_data(data):
     print("Data validation successful.")
 
 
-def import_season(cursor, season_name):
-    cursor.execute(
-        """
-        INSERT INTO seasons (name)
-        VALUES (%s)
-        ON DUPLICATE KEY UPDATE name = name
-        """,
-        (season_name,)
-    )
-
-    cursor.execute(
-        "SELECT id FROM seasons WHERE name = %s",
-        (season_name,)
-    )
-
-    season_id = cursor.fetchone()[0]
-
-    print(f"Season: {season_name}")
-
-    return season_id
-
-
-def import_clubs(cursor, season_id, teams):
+def import_clubs(cursor, teams):
     query = """
         INSERT INTO clubs (
-            season_id,
             fpl_id,
             name,
             short_name
         )
         VALUES (
-            %(season_id)s,
             %(fpl_id)s,
             %(name)s,
             %(short_name)s
@@ -156,7 +100,6 @@ def import_clubs(cursor, season_id, teams):
 
     for team in teams:
         values = {
-            "season_id": season_id,
             "fpl_id": team["id"],
             "name": team["name"],
             "short_name": team["short_name"]
@@ -168,9 +111,7 @@ def import_clubs(cursor, season_id, teams):
         """
         SELECT fpl_id, id
         FROM clubs
-        WHERE season_id = %s
-        """,
-        (season_id,)
+        """
     )
 
     club_mapping = {
@@ -183,10 +124,9 @@ def import_clubs(cursor, season_id, teams):
     return club_mapping
 
 
-def import_players(cursor, season_id, players, club_mapping):
+def import_players(cursor, players, club_mapping):
     query = """
         INSERT INTO players (
-            season_id,
             club_id,
             fpl_id,
             first_name,
@@ -202,7 +142,6 @@ def import_players(cursor, season_id, players, club_mapping):
             bonus
         )
         VALUES (
-            %(season_id)s,
             %(club_id)s,
             %(fpl_id)s,
             %(first_name)s,
@@ -234,7 +173,6 @@ def import_players(cursor, season_id, players, club_mapping):
 
     for player in players:
         values = {
-            "season_id": season_id,
             "club_id": club_mapping[player["team"]],
             "fpl_id": player["id"],
             "first_name": player["first_name"],
@@ -253,78 +191,3 @@ def import_players(cursor, season_id, players, club_mapping):
         cursor.execute(query, values)
 
     print(f"Processed {len(players)} players.")
-
-
-def main():
-    parser = argparse.ArgumentParser()
-
-    parser.add_argument(
-        "--live",
-        action="store_true",
-        help="Retrieve live FPL data when authorized."
-    )
-
-    args = parser.parse_args()
-    if args.live and os.getenv('FPL_LIVE_AUTHORIZED') != '1':
-        parser.error('Live FPL retrieval requires authorization. Use import_history.py for a complete season import.')
-
-    season_name = CURRENT_SEASON if args.live else "DEMO"
-
-    connection = None
-    cursor = None
-
-    try:
-        data = fetch_fpl_data(args.live)
-
-        validate_data(data)
-
-        connection = connect_database()
-        cursor = connection.cursor()
-
-        connection.start_transaction()
-
-        season_id = import_season(cursor, season_name)
-
-        club_mapping = import_clubs(
-            cursor,
-            season_id,
-            data["teams"]
-        )
-
-        import_players(
-            cursor,
-            season_id,
-            data["elements"],
-            club_mapping
-        )
-
-        connection.commit()
-
-        print("\nData import completed successfully.")
-
-    except (
-        requests.RequestException,
-        mysql.connector.Error,
-        ValueError,
-        KeyError,
-        TypeError,
-        OSError
-    ) as error:
-
-        if connection is not None:
-            connection.rollback()
-
-        print(f"\nData import failed: {error}")
-
-        raise SystemExit(1)
-
-    finally:
-        if cursor is not None:
-            cursor.close()
-
-        if connection is not None:
-            connection.close()
-
-
-if __name__ == "__main__":
-    main()

@@ -1,4 +1,5 @@
 import json
+import os
 from getpass import getpass
 from pathlib import Path
 
@@ -20,6 +21,6 @@ def connect_database():
         port=config["port"],
         database=config["database"],
         user=config["user"],
-        password=getpass("MySQL password: "),
+        password=os.environ.get("FPL_DB_PASSWORD") or getpass("MySQL password: "),
         connection_timeout=5
     )

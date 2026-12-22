@@ -7,13 +7,10 @@
     </section>
 <?php else: ?>
     <h1>Statistical Dashboard</h1>
-    <?php if ($config['active_season'] === 'DEMO'): ?>
-        <p class="notice">Development mode: synthetic demonstration data, snapshot dated 21 November 2026.</p>
-    <?php endif; ?>
     <p id="dashboard-status" role="status">Loading statistical dashboard...</p>
     <div id="dashboard" hidden>
         <div class="stats-grid">
-            <section><span>Active season</span><strong id="dashboard-season">&mdash;</strong></section>
+            <section><span>Active season</span><strong id="dashboard-season">2026/27</strong></section>
             <section><span>Stored players</span><strong id="dashboard-count">&mdash;</strong></section>
             <section><span>Clubs</span><strong id="dashboard-clubs">&mdash;</strong></section>
             <section><span>Completed and checked gameweeks</span><strong id="dashboard-completed">&mdash;</strong></section>
@@ -24,7 +21,7 @@
             <h2>Data update information</h2>
             <dl class="profile-details dashboard-update">
                 <div><dt>Last successful import (UTC)</dt><dd id="dashboard-update">&mdash;</dd></div>
-                <div><dt>Data source</dt><dd id="dashboard-source">&mdash;</dd></div>
+                <div><dt>Data source</dt><dd id="dashboard-source">FPL API</dd></div>
                 <div><dt>Latest completed and checked gameweek</dt><dd id="dashboard-checked">&mdash;</dd></div>
             </dl>
             <p class="muted">The timestamp refers to the last successful combined import, not the time the source data changed. Recorded statistics may be incomplete.</p>

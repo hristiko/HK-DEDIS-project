@@ -1,26 +1,34 @@
-.env
-.env.*
-!.env.example
-config/local.php
-
+# Python
 .venv/
 venv/
 __pycache__/
 *.pyc
 
-*.log
-
-.vscode/
-.idea/
-
-.DS_Store
-Thumbs.db
-config/database.python.local.json
-FPL-Insight-*.zip
-
+# Composer dependencies
 /vendor/
+
+# Tests
+/tests/
+**/tests/
+phpunit.xml*
+.phpunit.cache/
+.pytest_cache/
+
+# Obsolete demo data
+/data_pipeline/generate_demo_history.py
+/data_pipeline/sample_*.json
+
+# Local configuration
+.env
+.env.local
+/config/app_local.php
+/config/database.php
+/config/database.python.json
+
+# Runtime files
 /logs/
 /tmp/
-config/security.key
-/config/app_local.php
-/composer.phar
+
+# IDE configuration
+.vscode/
+.idea/

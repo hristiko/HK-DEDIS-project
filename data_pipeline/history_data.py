@@ -1,12 +1,9 @@
 """Load and validate gameweek, fixture and player history JSON."""
-import json
 from datetime import date, datetime, timezone
-from pathlib import Path
 from time import sleep
 
 import requests
 
-HERE = Path(__file__).parent
 API_BASE = 'https://fantasy.premierleague.com/api/'
 STAT_FIELDS = {
     'total_points': 'total_points',
@@ -16,12 +13,6 @@ STAT_FIELDS = {
     'clean_sheets': 'clean_sheets',
     'bonus': 'bonus'
 }
-
-
-def load_demo():
-    bootstrap = json.loads((HERE / 'sample_bootstrap.json').read_text(encoding='utf-8'))
-    history = json.loads((HERE / 'sample_history.json').read_text(encoding='utf-8'))
-    return bootstrap, history
 
 
 def load_live(expected_season):
@@ -153,7 +144,7 @@ def validate_history(bootstrap, data):
         if integer(h['opponent_team'], 'opponent', 1) != opponent:
             raise ValueError(f'Incorrect opponent for fixture {fid}.')
         # The player's current club is not used to infer their historical club.
-        record = {'player': pid, 'fixture': fid, 'was_home': was_home}
+        record = {'player': pid, 'fixture': fid, 'club': f['home'] if was_home else f['away']}
         for external, internal in STAT_FIELDS.items():
             record[internal] = integer(h.get(external), external,
                                        None if external == 'total_points' else 0,

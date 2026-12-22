@@ -12,37 +12,30 @@ class SquadsTable extends Table
         $this->hasOne('SquadImports');
     }
 
-    public function findSeasonId(string $season): ?int
-    {
-        $row = $this->getConnection()->execute('SELECT id FROM seasons WHERE name = ?', [$season])->fetch('assoc');
-        return $row ? (int)$row['id'] : null;
-    }
-
-    public function findPlayers(int $seasonId): array
+    public function findPlayers(): array
     {
         return $this->getConnection()->execute(
             'SELECT p.id, p.web_name, p.position, p.price, p.club_id, c.name AS club
-             FROM players p JOIN clubs c ON c.id = p.club_id AND c.season_id = p.season_id
-             WHERE p.season_id = ? ORDER BY p.web_name, p.id', [$seasonId]
+             FROM players p JOIN clubs c ON c.id = p.club_id
+             ORDER BY p.web_name, p.id'
         )->fetchAll('assoc');
     }
 
-    public function findExternalIds(int $seasonId): array
+    public function findExternalIds(): array
     {
         $rows = $this->getConnection()->execute(
-            'SELECT fpl_id, id FROM players WHERE season_id = ?', [$seasonId]
+            'SELECT fpl_id, id FROM players'
         )->fetchAll('assoc');
         return array_column($rows, 'id', 'fpl_id');
     }
 
-    public function forOwner(int $userId, int $seasonId): array
+    public function forOwner(int $userId): array
     {
         return $this->find()->select([
             'id' => 'Squads.id', 'name' => 'Squads.name', 'budget' => 'Squads.budget',
             'manager_id' => 'SquadImports.manager_id', 'gameweek_number' => 'SquadImports.gameweek_number',
-            'source' => 'SquadImports.source',
         ])->leftJoinWith('SquadImports')
-          ->where(['Squads.user_id' => $userId, 'Squads.season_id' => $seasonId])
+          ->where(['Squads.user_id' => $userId])
           ->orderByDesc('Squads.id')->disableHydration()->all()->toList();
     }
 
@@ -53,16 +46,15 @@ class SquadsTable extends Table
         return array_map('intval', array_column($rows, 'player_id'));
     }
 
-    public function storeSquad(int $userId, int $seasonId, ?int $id, string $name, int $budget,
+    public function storeSquad(int $userId, ?int $id, string $name, int $budget,
                                array $playerIds, ?array $origin = null): ?int
     {
-        return $this->getConnection()->transactional(function () use ($userId, $seasonId, $id, $name, $budget, $playerIds, $origin) {
+        return $this->getConnection()->transactional(function () use ($userId, $id, $name, $budget, $playerIds, $origin) {
             if ($id === null) {
                 $squad = $this->newEmptyEntity();
                 $squad->user_id = $userId;
-                $squad->season_id = $seasonId;
             } else {
-                $squad = $this->find()->where(['id' => $id, 'user_id' => $userId, 'season_id' => $seasonId])
+                $squad = $this->find()->where(['id' => $id, 'user_id' => $userId])
                     ->epilog('FOR UPDATE')->first();
                 if (!$squad) return null;
                 $this->SquadPlayers->deleteAll(['squad_id' => $id]);
@@ -76,16 +68,16 @@ class SquadsTable extends Table
                     ->values(['squad_id' => $squadId, 'player_id' => $playerId])->execute();
             }
             if ($origin !== null) {
-                $this->SquadImports->insertQuery()->insert(['squad_id', 'manager_id', 'gameweek_number', 'source'])
+                $this->SquadImports->insertQuery()->insert(['squad_id', 'manager_id', 'gameweek_number'])
                     ->values(['squad_id' => $squadId, 'manager_id' => $origin['manager_id'],
-                        'gameweek_number' => $origin['gameweek_number'], 'source' => $origin['source']])->execute();
+                        'gameweek_number' => $origin['gameweek_number']])->execute();
             }
             return $squadId;
         });
     }
 
-    public function removeSquad(int $userId, int $seasonId, int $id): bool
+    public function removeSquad(int $userId, int $id): bool
     {
-        return $this->deleteAll(['id' => $id, 'user_id' => $userId, 'season_id' => $seasonId]) === 1;
+        return $this->deleteAll(['id' => $id, 'user_id' => $userId]) === 1;
     }
 }

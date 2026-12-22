@@ -65,16 +65,14 @@ function dashboardBar(labels, values, label, horizontal = false) {
     };
 }
 
-function renderDashboard(data, season) {
+function renderDashboard(data) {
     const summary = data.summary;
-    dashboardText('dashboard-season', season);
     dashboardText('dashboard-count', summary.player_count);
     dashboardText('dashboard-clubs', summary.club_count);
     dashboardText('dashboard-completed', summary.completed_gameweeks);
     dashboardText('dashboard-latest', dashboardGameweek(summary.latest_statistics_gameweek));
     dashboardText('dashboard-checked', dashboardGameweek(summary.latest_completed_gameweek));
     dashboardText('dashboard-update', data.update?.last_success_at ?? 'No successful import recorded');
-    dashboardText('dashboard-source', data.update?.source === 'DEMO' ? 'Synthetic demo data' : data.update?.source === 'FPL' ? 'FPL API' : data.update?.source ?? 'Unavailable');
     const top = data.top_players;
     dashboardText('dashboard-leader', top.length ? `${top[0].web_name} (${top[0].total_points})` : 'Unavailable');
     dashboardRows('dashboard-rows', top.map(p => [dashboardPlayerLink(p), p.club, p.position,
@@ -129,7 +127,7 @@ async function loadDashboard() {
         if (!response.ok || result.status !== 'ok' || !result.data) {
             throw new Error(result.message || 'Unable to retrieve dashboard statistics.');
         }
-        renderDashboard(result.data, result.season);
+        renderDashboard(result.data);
     } catch (error) {
         status.textContent = error.message;
         status.classList.add('error-message');

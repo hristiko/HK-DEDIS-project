@@ -34,7 +34,7 @@ class SquadService
         }
         foreach (array_unique($ids) as $id) {
             if (!isset($players[$id])) {
-                $errors[] = 'A selected player does not belong to the active season.';
+                $errors[] = 'A selected player is not available in the player catalog.';
                 continue;
             }
             $player = $players[$id];
@@ -66,20 +66,10 @@ class SquadService
         ];
     }
 
-    private function seasonId(string $season): int
+    public function getEditor(int $userId): array
     {
-        $id = $this->repository->findSeasonId($season);
-        if ($id === null) {
-            throw new InvalidArgumentException('No data available for the active season.');
-        }
-        return $id;
-    }
-
-    public function getEditor(int $userId, string $season): array
-    {
-        $seasonId = $this->seasonId($season);
-        $players = $this->repository->findPlayers($seasonId);
-        $squads = $this->repository->forOwner($userId, $seasonId);
+        $players = $this->repository->findPlayers();
+        $squads = $this->repository->forOwner($userId);
         foreach ($squads as &$squad) {
             $squad['id'] = (int) $squad['id'];
             $squad['budget'] = (int) $squad['budget'];
@@ -100,7 +90,7 @@ class SquadService
         return $value;
     }
 
-    public function save(int $userId, string $season, array $input, ?array $origin = null): ?int
+    public function save(int $userId, array $input, ?array $origin = null): ?int
     {
         $id = isset($input['id']) ? $this->positiveId($input['id']) : null;
         if ($origin !== null && $id !== null) {
@@ -122,18 +112,17 @@ class SquadService
         foreach ($ids as $playerId) {
             $this->positiveId($playerId);
         }
-        $seasonId = $this->seasonId($season);
-        $players = $this->repository->findPlayers($seasonId);
+        $players = $this->repository->findPlayers();
         $result = self::evaluate($ids, $players, $budget);
         if ($result['errors'] !== []) {
             throw new InvalidArgumentException(implode(' ', $result['errors']));
         }
-        return $this->repository->storeSquad($userId, $seasonId, $id, trim($name), $budget, $ids, $origin);
+        return $this->repository->storeSquad($userId, $id, trim($name), $budget, $ids, $origin);
     }
 
-    public function delete(int $userId, string $season, array $input): bool
+    public function delete(int $userId, array $input): bool
     {
-        return $this->repository->removeSquad($userId, $this->seasonId($season),
+        return $this->repository->removeSquad($userId,
             $this->positiveId($input['id'] ?? null));
     }
 }

@@ -130,7 +130,7 @@ function renderComparison() {
     for (const week of comparisonWeeks()) {
         const a = first.gameweeks.find(record => record.gameweek_number === week);
         const b = second.gameweeks.find(record => record.gameweek_number === week);
-        const recorded = (row, key) => row?.[key] ?? (row?.expected_demo_fixtures != null && Number(row.expected_demo_fixtures) === 0 && row.fixture_count == null ? 'Blank' : null);
+        const recorded = (row, key) => row?.[key] ?? null;
         addComparisonRow(historyBody, [week, recorded(a, 'total_points'), recorded(b, 'total_points'), recorded(a, 'minutes'), recorded(b, 'minutes')]);
     }
     document.getElementById('comparison-history-note').hidden = comparisonWeeks().length !== 0;

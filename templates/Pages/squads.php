@@ -1,8 +1,5 @@
 <h1>Squad Builder</h1>
 <p>Create, edit and save hypothetical squads. Prices use the latest stored player data.</p>
-<?php if ($config['active_season'] === 'DEMO'): ?>
-    <p class="notice">Development mode: synthetic demonstration data.</p>
-<?php endif; ?>
 <p id="squad-message" role="status">Loading squads...</p>
 <div id="squad-editor" data-token="<?= h($csrfToken) ?>" hidden>
     <section>
@@ -17,16 +14,14 @@
     <section>
         <h2>Import published squad</h2>
         <p>Import an independent copy of a published squad using its Manager ID. Edit the composition and budget before saving.</p>
-        <?php if ($config['active_season'] === 'DEMO'): ?>
-            <p class="muted">Synthetic example: Manager ID 1001, gameweek 15.</p>
-        <?php elseif (!$config['allow_live_squad_import']): ?>
+        <?php if (!$config['allow_live_squad_import']): ?>
             <p class="muted">Live import requires authorized API access. Enable it in the server environment after obtaining permission.</p>
         <?php else: ?>
             <p class="muted">Use the numeric entry ID from your FPL team history or points page. The imported squad reflects the latest published gameweek, not unpublished transfers.</p>
         <?php endif; ?>
         <form id="import-form" class="filter-actions">
             <label>Manager ID <input id="manager-id" type="number" min="1" max="4294967295" step="1" required></label>
-            <button type="submit" id="import-button" <?= $config['active_season'] !== 'DEMO' && !$config['allow_live_squad_import'] ? 'disabled' : '' ?>>Import squad</button>
+            <button type="submit" id="import-button" <?= !$config['allow_live_squad_import'] ? 'disabled' : '' ?>>Import squad</button>
         </form>
         <p id="import-origin" role="status" class="muted"></p>
     </section>

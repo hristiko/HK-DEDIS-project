@@ -20,7 +20,6 @@ async function loadProfile() {
             'profile-club': player.club,
             'profile-position': positions[player.position] || player.position,
             'profile-price': `£${Number(player.price_millions).toFixed(1)}m`,
-            'profile-season': result.season,
             'profile-points': player.total_points,
             'profile-minutes': player.minutes,
             'profile-goals': player.goals,
@@ -55,7 +54,7 @@ async function loadHistory(id) {
         }
         const { gameweeks, prices, fixtures } = result.data;
         renderHistoryTable('gameweek', gameweeks.map(week => [
-            week.gameweek_number, week.expected_demo_fixtures != null && Number(week.expected_demo_fixtures) === 0 && week.fixture_count == null ? 'Confirmed blank' : (week.fixture_count ?? 'No record'), week.total_points,
+            week.gameweek_number, week.fixture_count ?? 'No record', week.total_points,
             week.minutes, week.goals, week.assists, week.clean_sheets, week.bonus
         ]));
         renderHistoryTable('price', prices.map(price => [

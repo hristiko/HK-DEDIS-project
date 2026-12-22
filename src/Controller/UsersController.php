@@ -19,7 +19,7 @@ class UsersController extends AppController
             $session = $this->request->getSession();
             $session->delete('import_preview');
             $session->delete('last_import_request');
-            SessionCsrfProtectionMiddleware::replaceToken($this->request);
+            $this->setRequest(SessionCsrfProtectionMiddleware::replaceToken($this->request));
             return $this->json(['status' => 'ok', 'message' => 'Logout successful.']);
         }
         if ($this->userId !== null) return $this->errorJson('You are already logged in.', 409);
@@ -39,7 +39,7 @@ class UsersController extends AppController
         $user = $service->authenticate($email, $password);
         if ($user === null) return $this->errorJson('Invalid email or password.', 401);
         $this->Authentication->setIdentity($user);
-        SessionCsrfProtectionMiddleware::replaceToken($this->request);
+        $this->setRequest(SessionCsrfProtectionMiddleware::replaceToken($this->request));
         return $this->json(['status' => 'ok', 'user' => $user, 'message' => 'Login successful.']);
     }
 }

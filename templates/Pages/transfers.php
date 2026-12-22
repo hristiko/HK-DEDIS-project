@@ -15,5 +15,5 @@
     <h2>Recommended replacements</h2>
     <p id="transfer-count"></p>
     <div class="feature-grid" id="transfer-cards"></div>
-    <p class="muted">The same player can win more than one criterion. Recent metrics require five known gameweeks; confirmed blanks in the fixed demo roster count as zero. Unknown values are excluded. Recommendations do not change your squad.</p>
+    <p class="muted">The same player can win more than one criterion. Recent metrics require five known gameweeks. Unknown values are excluded. Recommendations do not change your squad.</p>
 </section>

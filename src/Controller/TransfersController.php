@@ -14,7 +14,7 @@ class TransfersController extends AppController
         $this->request->allowMethod(['get']);
         try {
             $service = new TransferService($this->fetchTable('Squads'), $this->fetchTable('Players'));
-            $data = $service->recommend($this->userId, $this->season,
+            $data = $service->recommend($this->userId,
                 $this->positiveId($this->request->getQuery('squad_id')),
                 $this->positiveId($this->request->getQuery('player_id')));
             return $data === null ? $this->errorJson('Squad not found.', 404)

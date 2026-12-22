@@ -20,10 +20,10 @@ class PlayerService
         return $player;
     }
 
-    public function getPreview(string $season): array
+    public function getPreview(): array
     {
         return array_map([$this, 'preparePlayer'],
-            $this->repository->findPreviewBySeason($season));
+            $this->repository->findPreview());
     }
 
     // URL parameters arrive as strings. Reject arrays and invalid values.
@@ -58,7 +58,7 @@ class PlayerService
         return (int) round((float) $value * 10);
     }
 
-    public function getSearch(string $season, array $input): array
+    public function getSearch(array $input): array
     {
         $name = $this->readParameter($input, 'name');
         $club = $this->readParameter($input, 'club');
@@ -95,26 +95,26 @@ class PlayerService
             'direction' => $direction,
             'page' => $page
         ];
-        $result = $this->repository->search($season, $filters);
+        $result = $this->repository->search($filters);
         $result['data'] = array_map([$this, 'preparePlayer'], $result['data']);
-        $result['clubs'] = $this->repository->findClubs($season);
+        $result['clubs'] = $this->repository->findClubs();
         return $result;
     }
 
-    public function getProfile(string $season, array $input): ?array
+    public function getProfile(array $input): ?array
     {
         $id = $this->positiveInteger($this->readParameter($input, 'id'), 'player ID');
-        $player = $this->repository->profileById($season, $id);
+        $player = $this->repository->profileById($id);
         return $player === null ? null : $this->preparePlayer($player);
     }
-    public function getHistory(string $season, array $input): ?array
+    public function getHistory(array $input): ?array
     {
         $id = $this->positiveInteger($this->readParameter($input, 'id'), 'player ID');
-        if ($this->repository->profileById($season, $id) === null) {
+        if ($this->repository->profileById($id) === null) {
             return null;
         }
 
-        $gameweeks = $this->repository->findGameweekHistory($season, $id);
+        $gameweeks = $this->repository->findGameweekHistory($id);
         $runningPoints = 0;
         foreach ($gameweeks as &$week) {
             foreach (['gameweek_number', 'fixture_count', 'total_points', 'minutes',
@@ -132,7 +132,7 @@ class PlayerService
         }
         unset($week);
 
-        $prices = $this->repository->findPriceHistory($season, $id);
+        $prices = $this->repository->findPriceHistory($id);
         foreach ($prices as &$price) {
             $price['price'] = (int) $price['price'];
             $price['price_millions'] = $price['price'] / 10;
@@ -142,15 +142,15 @@ class PlayerService
         return [
             'gameweeks' => $gameweeks,
             'prices' => $prices,
-            'fixtures' => $this->repository->findUpcomingFixtures($season, $id)
+            'fixtures' => $this->repository->findUpcomingFixtures($id)
         ];
     }
-    public function getComparisonOptions(string $season): array
+    public function getComparisonOptions(): array
     {
-        return $this->repository->findComparisonOptions($season);
+        return $this->repository->findComparisonOptions();
     }
 
-    public function getComparison(string $season, array $input): ?array
+    public function getComparison(array $input): ?array
     {
         $firstId = $this->positiveInteger($this->readParameter($input, 'first_id'), 'first player ID');
         $secondId = $this->positiveInteger($this->readParameter($input, 'second_id'), 'second player ID');
@@ -160,12 +160,12 @@ class PlayerService
 
         $players = [];
         foreach ([$firstId, $secondId] as $id) {
-            $player = $this->repository->profileById($season, $id);
+            $player = $this->repository->profileById($id);
             if ($player === null) {
                 return null;
             }
             $player = $this->preparePlayer($player);
-            $weeks = $this->repository->findGameweekHistory($season, $id);
+            $weeks = $this->repository->findGameweekHistory($id);
             foreach ($weeks as &$week) {
                 foreach (['gameweek_number', 'total_points', 'minutes'] as $field) {
                     $week[$field] = $week[$field] === null ? null : (int) $week[$field];
@@ -187,22 +187,6 @@ class PlayerService
         $points = array_filter(array_column($weeks, 'total_points'),
             static fn($value) => $value !== null);
         $recent = array_slice($weeks, -5);
-        foreach ($recent as &$week) {
-            // Fixed demo rosters allow a confirmed blank to count as zero.
-            // In live data a missing row may also be caused by a club transfer.
-            $expected = $week['expected_demo_fixtures'] ?? null;
-            if ($expected !== null) {
-                $recorded = (int) ($week['fixture_count'] ?? 0);
-                if ((int) $expected === 0 && $recorded === 0) {
-                    $week['total_points'] = 0;
-                    $week['minutes'] = 0;
-                } elseif ((int) $expected !== $recorded) {
-                    $week['total_points'] = null;
-                    $week['minutes'] = null;
-                }
-            }
-        }
-        unset($week);
         $recentPoints = array_filter(array_column($recent, 'total_points'),
             static fn($value) => $value !== null);
         $recentMinutes = array_filter(array_column($recent, 'minutes'),
@@ -223,9 +207,9 @@ class PlayerService
         ];
     }
 
-    public function getDashboard(string $season): array
+    public function getDashboard(): array
     {
-        $data = $this->repository->findDashboardStatistics($season);
+        $data = $this->repository->findDashboardStatistics();
         foreach ($data['summary'] as &$value) {
             $value = $value === null ? null : (int) $value;
         }
@@ -243,7 +227,7 @@ class PlayerService
             unset($player);
         }
 
-        // Show all positions even when a season has no recorded points for one of them.
+        // Show all positions even when the dataset has no recorded points for one of them.
         $positions = array_column($data['positions'], null, 'position');
         $data['positions'] = [];
         foreach (['GK', 'DEF', 'MID', 'FWD'] as $position) {
@@ -256,7 +240,7 @@ class PlayerService
             ];
         }
 
-        // Keep the same non-overlapping price intervals across all seasons.
+        // Keep the same non-overlapping price intervals for all players.
         $bands = array_column($data['price_distribution'], 'player_count', 'price_band');
         $data['price_distribution'] = [];
         foreach (['Under 5', '5 to <6', '6 to <7', '7 to <8', '8 to <10', '10 and above'] as $i => $label) {

@@ -18,39 +18,38 @@ class PlayersController extends AppController
                 return $this->errorJson('Invalid player API mode.', 400);
             }
 
-            $season = $this->season;
             $repository = $this->fetchTable('Players');
             $service = new PlayerService($repository);
-            $response = ['status' => 'ok', 'season' => $season];
+            $response = ['status' => 'ok'];
 
             if ($mode === 'search') {
-                $response = array_merge($response, $service->getSearch($season, $this->request->getQueryParams()));
+                $response = array_merge($response, $service->getSearch($this->request->getQueryParams()));
                 $response['count'] = count($response['data']);
             } elseif ($mode === 'profile') {
-                $player = $service->getProfile($season, $this->request->getQueryParams());
+                $player = $service->getProfile($this->request->getQueryParams());
                 if ($player === null) {
-                    return $this->errorJson('Player not found in the active season.', 404);
+                    return $this->errorJson('Player not found.', 404);
                 }
                 $response['data'] = $player;
             } elseif ($mode === 'history') {
-                $history = $service->getHistory($season, $this->request->getQueryParams());
+                $history = $service->getHistory($this->request->getQueryParams());
                 if ($history === null) {
-                    return $this->errorJson('Player not found in the active season.', 404);
+                    return $this->errorJson('Player not found.', 404);
                 }
                 $response['data'] = $history;
             } elseif ($mode === 'comparison_options') {
-                $response['data'] = $service->getComparisonOptions($season);
+                $response['data'] = $service->getComparisonOptions();
             } elseif ($mode === 'comparison') {
-                $comparison = $service->getComparison($season, $this->request->getQueryParams());
+                $comparison = $service->getComparison($this->request->getQueryParams());
                 if ($comparison === null) {
-                    return $this->errorJson('Player not found in the active season.', 404);
+                    return $this->errorJson('Player not found.', 404);
                 }
                 $response['data'] = $comparison;
             } elseif ($mode === 'dashboard') {
-                $response['data'] = $service->getDashboard($season);
+                $response['data'] = $service->getDashboard();
             } else {
                 // Preserve the original preview response format.
-                $players = $service->getPreview($season);
+                $players = $service->getPreview();
                 $response['count'] = count($players);
                 $response['data'] = $players;
             }

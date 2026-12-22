@@ -1,8 +1,5 @@
 <h1>Player Comparison</h1>
 <p class="muted">Compare two players from the active season.</p>
-<?php if ($config['active_season'] === 'DEMO'): ?>
-    <p class="notice">Development mode: synthetic demonstration data.</p>
-<?php endif; ?>
 <section>
     <form id="comparison-form" class="filter-grid">
         <label>First player
@@ -25,7 +22,7 @@
                 <tbody id="comparison-rows"></tbody>
             </table>
         </div>
-        <p class="muted">Average points use gameweeks with recorded points only. Recent metrics require five known values in the same last five completed and checked gameweeks; confirmed blanks in the fixed demo roster count as zero for recent metrics; unknown values remain unavailable.</p>
+        <p class="muted">Average points use gameweeks with recorded points only. Recent metrics require five known values in the same last five completed and checked gameweeks; unknown values remain unavailable.</p>
     </section>
     <section>
         <h2>Performance charts</h2>

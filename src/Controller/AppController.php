@@ -12,7 +12,6 @@ use InvalidArgumentException;
 class AppController extends Controller
 {
     protected array $config;
-    protected string $season;
     protected ?int $userId = null;
 
     public function initialize(): void
@@ -20,7 +19,6 @@ class AppController extends Controller
         parent::initialize();
         $this->loadComponent('Authentication.Authentication', ['requireIdentity' => false]);
         $this->config = Configure::read('Fpl');
-        $this->season = $this->config['active_season'];
         $this->setResponse($this->response->withHeader('Cache-Control', 'no-store'));
     }
 

@@ -1,8 +1,5 @@
 <h1>Player Explorer</h1>
 <p class="muted">Browse, filter and sort players from the active season.</p>
-<?php if ($config['active_season'] === 'DEMO'): ?>
-    <p class="notice">Development mode: synthetic demonstration data.</p>
-<?php endif; ?>
 <section>
     <form id="player-filters" class="filter-grid">
         <label>Player name

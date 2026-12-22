@@ -9,7 +9,6 @@ class PlayersTable extends Table
     {
         parent::initialize($config);
         $this->belongsTo('Clubs');
-        $this->belongsTo('Seasons');
         $this->hasMany('PlayerFixtureStats');
         $this->hasMany('PlayerPriceHistory');
     }
@@ -36,31 +35,28 @@ class PlayersTable extends Table
     {
         return "FROM players AS p
                 JOIN clubs AS c ON p.club_id = c.id
-                    AND p.season_id = c.season_id
-                JOIN seasons AS s ON p.season_id = s.id
-                WHERE s.name = :season";
+                WHERE 1=1";
     }
 
-    public function findPreviewBySeason(string $season): array
+    public function findPreview(): array
     {
         $statement = $this->queryRows(
-            $this->playerQuery() . ' ORDER BY p.total_points DESC, p.id ASC LIMIT 10', ['season' => $season]);
+            $this->playerQuery() . ' ORDER BY p.total_points DESC, p.id ASC LIMIT 10');
         return $statement->fetchAll('assoc');
     }
 
-    public function findClubs(string $season): array
+    public function findClubs(): array
     {
         $statement = $this->queryRows(
             'SELECT c.id, c.name FROM clubs AS c
-             JOIN seasons AS s ON c.season_id = s.id
-             WHERE s.name = :season ORDER BY c.name, c.id', ['season' => $season]);
+             ORDER BY c.name, c.id');
         return $statement->fetchAll('assoc');
     }
 
-    public function search(string $season, array $filters): array
+    public function search(array $filters): array
     {
         $where = '';
-        $params = ['season' => $season];
+        $params = [];
 
         if ($filters['name'] !== '') {
             // Escape LIKE wildcards so the search treats them as ordinary text.
@@ -123,50 +119,42 @@ class PlayersTable extends Table
         ];
     }
 
-    public function profileById(string $season, int $id): ?array
+    public function profileById(int $id): ?array
     {
-        $statement = $this->queryRows($this->playerQuery() . ' AND p.id = :id', ['season' => $season, 'id' => $id]);
+        $statement = $this->queryRows($this->playerQuery() . ' AND p.id = :id', ['id' => $id]);
         $player = $statement->fetch('assoc');
         return $player === false ? null : $player;
     }
     // Include every completed and checked gameweek, even if no record exists.
-    public function findGameweekHistory(string $season, int $id): array
+    public function findGameweekHistory(int $id): array
     {
         $statement = $this->queryRows(
             'SELECT g.gameweek_number, g.name, h.fixture_count,
                     h.total_points, h.minutes, h.goals, h.assists,
-                    h.clean_sheets, h.bonus,
-                    CASE WHEN s.name = \'DEMO\' THEN (
-                        SELECT COUNT(*) FROM fixtures f WHERE f.gameweek_id = g.id
-                        AND f.season_id = p.season_id
-                        AND (f.home_club_id = p.club_id OR f.away_club_id = p.club_id)
-                    ) ELSE NULL END AS expected_demo_fixtures
+                    h.clean_sheets, h.bonus
              FROM players p
-             JOIN seasons s ON s.id = p.season_id
-             JOIN gameweeks g ON g.season_id = p.season_id
+             CROSS JOIN gameweeks g
              LEFT JOIN player_gameweek_stats h ON h.player_id = p.id
-                 AND h.gameweek_id = g.id AND h.season_id = p.season_id
-             WHERE s.name = :season AND p.id = :id
+                 AND h.gameweek_id = g.id
+             WHERE p.id = :id
                  AND g.finished = TRUE AND g.data_checked = TRUE
-             ORDER BY g.gameweek_number', ['season' => $season, 'id' => $id]);
+             ORDER BY g.gameweek_number', ['id' => $id]);
         return $statement->fetchAll('assoc');
     }
 
-    public function findRecentTransferData(int $seasonId, array $ids, bool $demo): array
+    public function findRecentTransferData(array $ids): array
     {
         if ($ids === []) return [];
         $placeholders = implode(',', array_fill(0, count($ids), '?'));
-        $expected = $demo ? ' (SELECT COUNT(*) FROM fixtures f WHERE f.gameweek_id = g.id
-            AND f.season_id = p.season_id AND (f.home_club_id = p.club_id OR f.away_club_id = p.club_id)) ' : 'NULL';
         $statement = $this->queryRows(
             "SELECT p.id, p.total_points AS season_points, g.gameweek_number,
-                    h.fixture_count, h.total_points, h.minutes, $expected AS expected_demo_fixtures
+                    h.fixture_count, h.total_points, h.minutes
              FROM players p
-             LEFT JOIN gameweeks g ON g.season_id = p.season_id AND g.finished = TRUE AND g.data_checked = TRUE
+             LEFT JOIN gameweeks g ON g.finished = TRUE AND g.data_checked = TRUE
              LEFT JOIN player_gameweek_stats h ON h.player_id = p.id AND h.gameweek_id = g.id
-                 AND h.season_id = p.season_id
-             WHERE p.season_id = ? AND p.id IN ($placeholders)
-             ORDER BY p.id, g.gameweek_number", [$seasonId, ...$ids]);
+                
+             WHERE p.id IN ($placeholders)
+             ORDER BY p.id, g.gameweek_number", $ids);
         $result = [];
         foreach ($statement->fetchAll('assoc') as $row) {
             $id = (int) $row['id'];
@@ -176,101 +164,85 @@ class PlayersTable extends Table
         return $result;
     }
 
-    public function findPriceHistory(string $season, int $id): array
+    public function findPriceHistory(int $id): array
     {
         $statement = $this->queryRows(
             'SELECT h.observed_on, h.price
              FROM player_price_history h
              JOIN players p ON p.id = h.player_id
-             JOIN seasons s ON s.id = p.season_id
-             WHERE s.name = :season AND p.id = :id
-             ORDER BY h.observed_on', ['season' => $season, 'id' => $id]);
+             WHERE p.id = :id
+             ORDER BY h.observed_on', ['id' => $id]);
         return $statement->fetchAll('assoc');
     }
 
     // Upcoming matches of the current club according to the stored snapshot.
-    public function findUpcomingFixtures(string $season, int $id): array
+    public function findUpcomingFixtures(int $id): array
     {
         $statement = $this->queryRows(
             "SELECT f.fpl_id, g.gameweek_number, f.kickoff_time,
                     CASE WHEN f.home_club_id = p.club_id THEN a.name ELSE h.name END AS opponent,
                     CASE WHEN f.home_club_id = p.club_id THEN 'Home' ELSE 'Away' END AS venue
              FROM players p
-             JOIN seasons s ON s.id = p.season_id
-             JOIN fixtures f ON f.season_id = p.season_id
-                 AND (f.home_club_id = p.club_id OR f.away_club_id = p.club_id)
-             JOIN clubs h ON h.id = f.home_club_id AND h.season_id = f.season_id
-             JOIN clubs a ON a.id = f.away_club_id AND a.season_id = f.season_id
-             LEFT JOIN gameweeks g ON g.id = f.gameweek_id AND g.season_id = f.season_id
-             WHERE s.name = :season AND p.id = :id AND f.finished = FALSE
+             JOIN fixtures f ON (f.home_club_id = p.club_id OR f.away_club_id = p.club_id)
+             JOIN clubs h ON h.id = f.home_club_id
+             JOIN clubs a ON a.id = f.away_club_id
+             LEFT JOIN gameweeks g ON g.id = f.gameweek_id
+             WHERE p.id = :id AND f.finished = FALSE
              ORDER BY (f.kickoff_time IS NULL), f.kickoff_time,
-                      (g.gameweek_number IS NULL), g.gameweek_number, f.fpl_id", ['season' => $season, 'id' => $id]);
+                      (g.gameweek_number IS NULL), g.gameweek_number, f.fpl_id", ['id' => $id]);
         return $statement->fetchAll('assoc');
     }
-    public function findComparisonOptions(string $season): array
+    public function findComparisonOptions(): array
     {
         $statement = $this->queryRows(
             'SELECT p.id, p.web_name, p.first_name, p.last_name,
                     p.position, c.name AS club ' . $this->playerJoins() .
-            ' ORDER BY p.web_name, p.id', ['season' => $season]);
+            ' ORDER BY p.web_name, p.id');
         return $statement->fetchAll('assoc');
     }
 
-    public function findDashboardStatistics(string $season): array
+    public function findDashboardStatistics(): array
     {
-        $statement = $this->queryRows('SELECT id FROM seasons WHERE name = :season', ['season' => $season]);
-        $seasonId = ($statement->fetch('num')[0] ?? false);
-        $seasonId = $seasonId === false ? null : (int) $seasonId;
-
         $players = $this->dashboardRows(
-            'SELECT COUNT(*) AS player_count FROM players WHERE season_id = :season_id',
-            $seasonId
+            'SELECT COUNT(*) AS player_count FROM players'
         )[0];
         $clubs = $this->dashboardRows(
-            'SELECT COUNT(*) AS club_count FROM clubs WHERE season_id = :season_id',
-            $seasonId
+            'SELECT COUNT(*) AS club_count FROM clubs'
         )[0];
         $gameweeks = $this->dashboardRows(
             'SELECT COUNT(*) AS completed_gameweeks, MAX(gameweek_number) AS latest_completed_gameweek
-             FROM gameweeks WHERE season_id = :season_id AND finished = TRUE AND data_checked = TRUE',
-            $seasonId
+             FROM gameweeks WHERE finished = TRUE AND data_checked = TRUE'
         )[0];
         $history = $this->dashboardRows(
             'SELECT MAX(gameweek_number) AS latest_statistics_gameweek
-             FROM player_gameweek_stats WHERE season_id = :season_id
-             AND (total_points IS NOT NULL OR minutes IS NOT NULL OR goals IS NOT NULL
-                  OR assists IS NOT NULL OR clean_sheets IS NOT NULL OR bonus IS NOT NULL)',
-            $seasonId
+             FROM player_gameweek_stats
+             WHERE (total_points IS NOT NULL OR minutes IS NOT NULL OR goals IS NOT NULL
+                  OR assists IS NOT NULL OR clean_sheets IS NOT NULL OR bonus IS NOT NULL)'
         )[0];
         $updates = $this->dashboardRows(
-            'SELECT last_success_at, source FROM data_updates WHERE season_id = :season_id',
-            $seasonId
+            'SELECT last_success_at FROM data_updates WHERE id = 1'
         );
         $leaders = $this->dashboardRows(
             'SELECT p.id, p.web_name, c.name AS club, p.position, p.price, p.total_points, p.minutes
-             FROM players p JOIN clubs c ON c.id = p.club_id AND c.season_id = p.season_id
-             WHERE p.season_id = :season_id AND p.total_points IS NOT NULL
-             ORDER BY p.total_points DESC, p.id ASC LIMIT 10',
-            $seasonId
+             FROM players p JOIN clubs c ON c.id = p.club_id
+             WHERE p.total_points IS NOT NULL
+             ORDER BY p.total_points DESC, p.id ASC LIMIT 10'
         );
         $positions = $this->dashboardRows(
             'SELECT position, COUNT(*) AS player_count, COUNT(total_points) AS recorded_count,
                     AVG(total_points) AS average_points
-             FROM players WHERE season_id = :season_id GROUP BY position',
-            $seasonId
+             FROM players GROUP BY position'
         );
         $prices = $this->dashboardRows(
             'SELECT CASE WHEN price < 50 THEN 0 WHEN price < 60 THEN 1
                          WHEN price < 70 THEN 2 WHEN price < 80 THEN 3
                          WHEN price < 100 THEN 4 ELSE 5 END AS price_band,
                     COUNT(*) AS player_count
-             FROM players WHERE season_id = :season_id GROUP BY price_band ORDER BY price_band',
-            $seasonId
+             FROM players GROUP BY price_band ORDER BY price_band'
         );
         $scatter = $this->dashboardRows(
             'SELECT id, web_name, price, total_points FROM players
-             WHERE season_id = :season_id AND total_points IS NOT NULL ORDER BY price, id',
-            $seasonId
+             WHERE total_points IS NOT NULL ORDER BY price, id'
         );
 
         return [
@@ -283,9 +255,9 @@ class PlayersTable extends Table
         ];
     }
 
-    private function dashboardRows(string $sql, ?int $seasonId): array
+    private function dashboardRows(string $sql): array
     {
-        $statement = $this->queryRows($sql, ['season_id' => $seasonId]);
+        $statement = $this->queryRows($sql);
         return $statement->fetchAll('assoc');
     }
 

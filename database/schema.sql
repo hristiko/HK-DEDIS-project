@@ -1,24 +1,16 @@
-CREATE TABLE IF NOT EXISTS seasons (
-    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    name VARCHAR(20) NOT NULL UNIQUE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
 CREATE TABLE IF NOT EXISTS clubs (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    season_id INT UNSIGNED NOT NULL,
+
     fpl_id INT UNSIGNED NOT NULL,
     name VARCHAR(100) NOT NULL,
     short_name VARCHAR(10) NOT NULL,
 
-    UNIQUE (season_id, fpl_id),
-
-    FOREIGN KEY (season_id)
-        REFERENCES seasons(id)
+    UNIQUE (fpl_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS players (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    season_id INT UNSIGNED NOT NULL,
+
     club_id INT UNSIGNED NOT NULL,
     fpl_id INT UNSIGNED NOT NULL,
     first_name VARCHAR(100) NOT NULL,
@@ -34,14 +26,12 @@ CREATE TABLE IF NOT EXISTS players (
     clean_sheets INT UNSIGNED DEFAULT NULL,
     bonus INT UNSIGNED DEFAULT NULL,
 
-    UNIQUE (season_id, fpl_id),
+    UNIQUE (fpl_id),
 
     INDEX idx_players_position (position),
     INDEX idx_players_price (price),
     INDEX idx_players_points (total_points),
 
-    FOREIGN KEY (season_id)
-        REFERENCES seasons(id),
 
     FOREIGN KEY (club_id)
         REFERENCES clubs(id)
@@ -51,23 +41,20 @@ CREATE TABLE IF NOT EXISTS users (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     email VARCHAR(255) NOT NULL UNIQUE,
     password_hash VARCHAR(255) NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS squads (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     user_id INT UNSIGNED NOT NULL,
-    season_id INT UNSIGNED NOT NULL,
+
     name VARCHAR(100) NOT NULL,
     budget INT UNSIGNED NOT NULL DEFAULT 1000,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     FOREIGN KEY (user_id)
         REFERENCES users(id)
-        ON DELETE CASCADE,
-
-    FOREIGN KEY (season_id)
-        REFERENCES seasons(id)
+        ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS squad_players (
@@ -84,24 +71,22 @@ CREATE TABLE IF NOT EXISTS squad_players (
         REFERENCES players(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- Version 0.2: additive migration. Run as the database administrator.
--- Select the existing application database before running this file.
+-- Run in a new, empty application database.
 
 CREATE TABLE IF NOT EXISTS gameweeks (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    season_id INT UNSIGNED NOT NULL,
+
     gameweek_number INT UNSIGNED NOT NULL,
     name VARCHAR(50) NOT NULL,
     deadline_time DATETIME DEFAULT NULL,
     finished BOOLEAN NOT NULL DEFAULT FALSE,
     data_checked BOOLEAN NOT NULL DEFAULT FALSE,
-    UNIQUE (season_id, gameweek_number),
-    FOREIGN KEY (season_id) REFERENCES seasons(id)
+    UNIQUE (gameweek_number)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS fixtures (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    season_id INT UNSIGNED NOT NULL,
+
     fpl_id INT UNSIGNED NOT NULL,
     gameweek_id INT UNSIGNED DEFAULT NULL,
     home_club_id INT UNSIGNED NOT NULL,
@@ -110,8 +95,8 @@ CREATE TABLE IF NOT EXISTS fixtures (
     finished BOOLEAN NOT NULL DEFAULT FALSE,
     home_score INT UNSIGNED DEFAULT NULL,
     away_score INT UNSIGNED DEFAULT NULL,
-    UNIQUE (season_id, fpl_id),
-    FOREIGN KEY (season_id) REFERENCES seasons(id),
+    UNIQUE (fpl_id),
+
     FOREIGN KEY (gameweek_id) REFERENCES gameweeks(id),
     FOREIGN KEY (home_club_id) REFERENCES clubs(id),
     FOREIGN KEY (away_club_id) REFERENCES clubs(id)
@@ -120,7 +105,7 @@ CREATE TABLE IF NOT EXISTS fixtures (
 CREATE TABLE IF NOT EXISTS player_fixture_stats (
     player_id INT UNSIGNED NOT NULL,
     fixture_id INT UNSIGNED NOT NULL,
-    was_home BOOLEAN NOT NULL,
+    club_id INT UNSIGNED NOT NULL,
     total_points INT DEFAULT NULL,
     minutes INT UNSIGNED DEFAULT NULL,
     goals INT UNSIGNED DEFAULT NULL,
@@ -129,7 +114,8 @@ CREATE TABLE IF NOT EXISTS player_fixture_stats (
     bonus INT UNSIGNED DEFAULT NULL,
     PRIMARY KEY (player_id, fixture_id),
     FOREIGN KEY (player_id) REFERENCES players(id),
-    FOREIGN KEY (fixture_id) REFERENCES fixtures(id)
+    FOREIGN KEY (fixture_id) REFERENCES fixtures(id),
+    FOREIGN KEY (club_id) REFERENCES clubs(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS player_price_history (
@@ -141,10 +127,8 @@ CREATE TABLE IF NOT EXISTS player_price_history (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS data_updates (
-    season_id INT UNSIGNED PRIMARY KEY,
-    last_success_at DATETIME NOT NULL,
-    source VARCHAR(20) NOT NULL,
-    FOREIGN KEY (season_id) REFERENCES seasons(id)
+    id TINYINT UNSIGNED PRIMARY KEY CHECK (id = 1),
+    last_success_at DATETIME NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Derived gameweek statistics. No duplicate storage of the totals.
@@ -152,7 +136,6 @@ CREATE TABLE IF NOT EXISTS data_updates (
 -- A missing fixture record is NOT automatically a zero-point performance.
 CREATE OR REPLACE SQL SECURITY INVOKER VIEW player_gameweek_stats AS
 SELECT
-    p.season_id,
     p.id AS player_id,
     g.id AS gameweek_id,
     g.gameweek_number,
@@ -165,16 +148,14 @@ SELECT
     CASE WHEN COUNT(h.bonus) = COUNT(*) THEN SUM(h.bonus) END AS bonus
 FROM player_fixture_stats h
 JOIN players p ON p.id = h.player_id
-JOIN fixtures f ON f.id = h.fixture_id AND f.season_id = p.season_id
-JOIN gameweeks g ON g.id = f.gameweek_id AND g.season_id = p.season_id
+JOIN fixtures f ON f.id = h.fixture_id
+JOIN gameweeks g ON g.id = f.gameweek_id
 WHERE f.finished = TRUE AND g.finished = TRUE AND g.data_checked = TRUE
-GROUP BY p.season_id, p.id, g.id, g.gameweek_number;
+GROUP BY p.id, g.id, g.gameweek_number;
 
--- Version 0.3: provenance of independent imported squads.
 CREATE TABLE IF NOT EXISTS squad_imports (
     squad_id INT UNSIGNED PRIMARY KEY,
     manager_id INT UNSIGNED NOT NULL,
     gameweek_number INT UNSIGNED NOT NULL,
-    source VARCHAR(20) NOT NULL,
     FOREIGN KEY (squad_id) REFERENCES squads(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

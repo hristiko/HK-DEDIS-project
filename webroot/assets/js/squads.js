@@ -92,7 +92,7 @@ function openSquad(id) {
     squadId = squad ? squad.id : null;
     importToken = null;
     document.getElementById('import-origin').textContent = squad && squad.manager_id !== null && squad.manager_id !== undefined
-        ? `Source: ${squad.source} Manager ${squad.manager_id}, gameweek ${squad.gameweek_number}.` : '';
+        ? `Source: FPL Manager ${squad.manager_id}, gameweek ${squad.gameweek_number}.` : '';
     selected = squad ? [...squad.player_ids] : [];
     nameInput.value = squad ? squad.name : '';
     budgetInput.value = ((squad ? squad.budget : defaultBudget) / 10).toFixed(1);
@@ -123,7 +123,7 @@ function evaluateDraft() {
     for (const id of selected) {
         const player = players.find(p => p.id === id);
         if (!player) {
-            errors.push('A selected player is not available in this season.');
+            errors.push('A selected player is not available in the player catalog.');
             continue;
         }
         counts[player.position]++;
@@ -336,7 +336,7 @@ document.getElementById('import-form').addEventListener('submit', async event =>
         selected = response.data.player_ids.map(Number);
         nameInput.value = `Imported squad ${managerId}`;
         dirty = true;
-        document.getElementById('import-origin').textContent = `Source: ${response.data.source} Manager ${managerId}, gameweek ${response.data.gameweek_number}. Unsaved copy.`;
+        document.getElementById('import-origin').textContent = `Source: FPL Manager ${managerId}, gameweek ${response.data.gameweek_number}. Unsaved copy.`;
         showMessage('Squad imported into the editor. Review its current cost and save your copy.');
     } catch (error) {
         showMessage(error.message, true);
